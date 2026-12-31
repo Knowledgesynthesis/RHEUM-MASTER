@@ -64,6 +64,9 @@ export const rituxFollow = (m2: number, child: boolean) => (child ? 250 * m2 : 5
 /** IV cyclophosphamide per pulse, mg/kg: KDIGO 2024. */
 export const cycPerKg = (age: number, gfr: number) => (age >= 70 ? 10 : age >= 60 ? 12.5 : 15) - (gfr < 30 ? 2.5 : 0);
 
+/** One pulse in mg, capped at 1.2 g as in the PEXIVAS protocol. */
+export const cycPulse = (age: number, gfr: number, kg: number) => Math.min(1200, cycPerKg(age, gfr) * Math.max(0, kg));
+
 /* ───────── PEXIVAS steroid schedules ───────── */
 export type Band = 0 | 1 | 2;
 export const bandOf = (kg: number): Band => (kg < 50 ? 0 : kg <= 75 ? 1 : 2);
@@ -279,6 +282,7 @@ export const TESTS: SelfTest[] = [
   ['vb: BSA 160 cm 45 kg', bsa(160, 45), 1.414, 0.001],
   ['vb: rituximab at 1.4 m2', rituxInduction(1.4), 525, 0.01],
   ['vb: cyclophosphamide at 71 y, GFR 12, 80 kg', cycPerKg(71, 12) * 80, 600, 0],
+  ['vb: cyclophosphamide pulse is capped, 50 y, 95 kg', cycPulse(50, 60, 95), 1200, 0],
   ['vb: FFS 1996 with heart and creatinine 2', ffs96({ age: 50, heart: true, gut: false, creat: 2, protein: false, brain: false, ent: true, nerve: false, bleed: false }), 2, 0],
   ['vb: FFS 2009 at 70 y without ENT', ffs09({ age: 70, heart: false, gut: false, creat: 1, protein: false, brain: false, ent: false, nerve: false, bleed: false }), 2, 0],
   ['vb: eosinophils 12.0 x 25%', eosCount(12, 25), 3000, 0],

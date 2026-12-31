@@ -1,3 +1,480 @@
-import type { Domain } from '../types';
+import type { CaseFile, CaseStep, Domain, Fact, Flashcard, Question, Source, Topic } from '../types';
 
-export const DOMAIN: Domain = { sources: [], topics: [], questions: [], flashcards: [], cases: [], notConfirmed: [] };
+// The spondyloarthritis family beyond the spine: psoriatic, reactive, and the gut-eye-joint group.
+const S = (id: string, label: string, year: number, url: string, note?: string): Source => ({ id: `sb-${id}`, label, year, url, ...(note ? { note } : {}) });
+const F = (title: string, body: string, src: string[], extra: Pick<Fact, 'varies' | 'updated'> = {}): Fact => ({ title, body, src: src.map((s) => `sb-${s}`), ...extra });
+const Q = (topic: string, n: number, stem: string, choices: string[], answer: number, why: string, src: string[]): Question => ({ id: `${topic}-${n}`, topic, stem, choices, answer, why, src: src.map((s) => `sb-${s}`) });
+const C = (topic: string, cards: [string, string][]): Flashcard[] => cards.map(([front, back], i) => ({ id: `fc-${topic}-${i + 1}`, topic, front, back }));
+type D = [string, string, ('high' | 'low')?];
+/** A case step. The first letter of a choice marks it: "+" correct, "-" not. */
+const step = (prompt: string, rows: D[], choices: [string, string][]): CaseStep => ({
+  prompt, ...(rows.length ? { data: rows.map(([label, value, flag]) => ({ label, value, ...(flag ? { flag } : {}) })) } : {}),
+  choices: choices.map(([t, feedback]) => ({ text: t.slice(1), feedback, ...(t[0] === '+' ? { correct: true } : {}) })),
+});
+const K = (topic: string, n: number, title: string, setting: string, steps: CaseStep[], takeaway: string, src: string[]): CaseFile => ({ id: `case-${topic}-${n}`, topic, title, setting, steps, takeaway, src: src.map((s) => `sb-${s}`) });
+
+const sources: Source[] = [
+  S('caspar', 'Taylor W and others. Classification criteria for psoriatic arthritis (CASPAR). Arthritis Rheum 2006', 2006, 'https://doi.org/10.1002/art.21972', 'abstract only'),
+  S('mda', 'Coates LC and others. Defining minimal disease activity in psoriatic arthritis. Ann Rheum Dis 2010', 2010, 'https://doi.org/10.1136/ard.2008.102053', 'abstract only'),
+  S('dapsa', 'Schoels MM and others. Disease activity in psoriatic arthritis: remission and treatment success using the DAPSA score. Ann Rheum Dis 2016', 2016, 'https://doi.org/10.1136/annrheumdis-2015-207507', 'abstract only'),
+  S('ticopa', 'Coates LC and others. Tight control of inflammation in early psoriatic arthritis (TICOPA). Lancet 2015', 2015, 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4920221', 'abstract only'),
+  S('seam', 'Mease PJ and others. Etanercept and methotrexate as monotherapy or in combination for psoriatic arthritis (SEAM-PsA). Arthritis Rheumatol 2019', 2019, 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6618246', 'abstract only'),
+  S('exceed', 'McInnes IB and others. Secukinumab versus adalimumab for active psoriatic arthritis (EXCEED). Lancet 2020', 2020, 'https://doi.org/10.1016/S0140-6736(20)30564-X', 'abstract only'),
+  S('spirit', 'Mease PJ and others. Ixekizumab versus adalimumab in psoriatic arthritis (SPIRIT-H2H). Ann Rheum Dis 2020', 2020, 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6937408', 'abstract only'),
+  S('disc2', 'Mease PJ and others. Guselkumab in biologic-naive patients with active psoriatic arthritis (DISCOVER-2). Lancet 2020', 2020, 'https://doi.org/10.1016/S0140-6736(20)30263-4', 'abstract only'),
+  S('apex', 'Mease PJ and others. Inhibition of structural damage with guselkumab in active psoriatic arthritis (APEX). Ann Rheum Dis 2025', 2025, 'https://doi.org/10.1016/j.ard.2025.08.006', 'abstract only'),
+  S('optimal', 'McInnes IB and others. Bimekizumab in psoriatic arthritis, naive to biologic treatment (BE OPTIMAL). Lancet 2023', 2023, 'https://doi.org/10.1016/S0140-6736(22)02302-9', 'abstract only'),
+  S('select', 'McInnes IB and others. Upadacitinib and adalimumab for psoriatic arthritis (SELECT-PsA 1). N Engl J Med 2021', 2021, 'https://doi.org/10.1056/NEJMoa2022516', 'abstract only'),
+  S('deucra', 'Sotyktu (deucravacitinib) prescribing information. FDA, 2026', 2026, 'https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/214958s006sdn685lbl.pdf'),
+  S('tildra', 'Ilumya (tildrakizumab) for psoriatic arthritis: label update of October 2026. WebMD drug updates', 2026, 'https://www.webmd.com/drugs/updates/ilumya-psoriatic-arthritis', 'secondary summary of the label'),
+  S('eular', 'Gossec L and others. EULAR recommendations for the management of psoriatic arthritis: 2023 update. Ann Rheum Dis 2024', 2024, 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11103320'),
+  S('grappa', 'Coates LC and others. GRAPPA: updated treatment recommendations for psoriasis and psoriatic arthritis 2021. Nat Rev Rheumatol 2022', 2022, 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9244095', 'table read as text'),
+  S('prev', 'Alinaghi F and others. Prevalence of psoriatic arthritis in patients with psoriasis: systematic review and meta-analysis. J Am Acad Dermatol 2019', 2019, 'https://doi.org/10.1016/j.jaad.2018.06.027', 'abstract only'),
+  S('eder', 'Eder L and others. Incidence and risk factors for psoriatic arthritis in patients with psoriasis. Arthritis Rheumatol 2016', 2016, 'https://doi.org/10.1002/art.39494', 'abstract only'),
+  S('zabotti', 'Zabotti A and others. Predictors, risk factors, and incidence rates of psoriatic arthritis development in psoriasis. Rheumatol Ther 2021', 2021, 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8572278', 'abstract only'),
+  S('ccf', 'Psoriatic arthritis. Cleveland Clinic Center for Continuing Education, disease management', 2016, 'https://clevelandclinicmeded.com/medicalpubs/diseasemanagement/rheumatology/psoriatic-arthritis', 'review'),
+  S('afpps', 'Psoriasis. Am Fam Physician 2023', 2023, 'https://www.aafp.org/pubs/afp/issues/2023/1200/psoriasis.html', 'review'),
+  S('pest', 'Ibrahim GH and others. Evaluation of an existing screening tool for psoriatic arthritis (PEST). Clin Exp Rheumatol 2009', 2009, 'https://pubmed.ncbi.nlm.nih.gov/19604440/', 'abstract only'),
+  S('nail', 'Sobolewski P and others. Nail involvement in psoriatic arthritis. Reumatologia 2017', 2017, 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5534507', 'review, abstract only'),
+  S('dact', 'Girolimetto N and others. Psoriatic dactylitis: ultrasonography and magnetic resonance imaging. J Clin Med 2021', 2021, 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8231617', 'review'),
+  S('dactrx', 'Girolimetto N and others. Ultrasound in monitoring treatment response in acute psoriatic dactylitis. J Clin Med 2020', 2020, 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7601129'),
+  S('enth', 'Araujo EG, Schett G. Enthesitis in psoriatic arthritis: pathophysiology. Rheumatology 2020', 2020, 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7065460', 'review, abstract only'),
+  S('mutil', 'Haddad A, Chandran V and others. Psoriatic arthritis mutilans: a systematic review. J Rheumatol 2015', 2015, 'https://doi.org/10.3899/jrheum.141545', 'abstract only'),
+  S('jpsa', 'Brunello F and others. New insights on juvenile psoriatic arthritis. Front Pediatr 2022', 2022, 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9199423', 'review, abstract only'),
+  S('junipera', 'Brunner HI and others. Secukinumab in enthesitis-related arthritis and juvenile psoriatic arthritis (JUNIPERA). Ann Rheum Dis 2023', 2023, 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9811076', 'abstract only'),
+  S('doses', 'Psoriatic arthritis agents: criteria and labeled doses. Kansas Department of Health and Environment, August 2026', 2026, 'https://www.kdhe.ks.gov/DocumentCenter/View/60033', 'payer copy of the FDA label doses'),
+  S('uvprev', 'Zeboulon N and others. Prevalence and characteristics of uveitis in the spondyloarthropathies. Ann Rheum Dis 2008', 2008, 'https://ard.bmj.com/content/annrheumdis/67/7/955.full.pdf', 'abstract only'),
+  S('stat', 'Reactive arthritis. StatPearls', 2023, 'https://www.ncbi.nlm.nih.gov/books/NBK499831/', 'review'),
+  S('hannu', 'Hannu T. Reactive arthritis. Best Pract Res Clin Rheumatol 2011', 2011, 'https://doi.org/10.1016/j.berh.2011.01.018', 'review, abstract only'),
+  S('enteric', 'Shafiee D and others. Enteric infection-associated reactive arthritis: systematic review and meta-analysis. J Clin Med 2024', 2024, 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11205162', 'abstract only'),
+  S('bovis', 'Mattila L and others. Reactive arthritis following an outbreak of Salmonella Bovismorbificans infection. J Infect 1998', 1998, 'https://doi.org/10.1016/s0163-4453(98)94243-8', 'abstract only'),
+  S('campy', 'Hannu T and others. Campylobacter-triggered reactive arthritis: a population-based study. Rheumatology 2002', 2002, 'https://doi.org/10.1093/rheumatology/41.3.312', 'abstract only'),
+  S('salm', 'Tuompo R and others. Reactive arthritis following Salmonella infection: a population-based study. Scand J Rheumatol 2013', 2013, 'https://doi.org/10.3109/03009742.2012.739201', 'abstract only'),
+  S('travel', 'Tuompo R and others. Reactive arthritis and diarrhoeagenic Escherichia coli in travellers. Ann Rheum Dis 2020', 2020, 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7213310', 'abstract only'),
+  S('barber', 'Barber CE and others. Antibiotics for treatment of reactive arthritis: systematic review and meta-analysis. J Rheumatol 2013', 2013, 'https://doi.org/10.3899/jrheum.121192', 'abstract only'),
+  S('carter', 'Carter JD and others. Combination antibiotics for chronic Chlamydia-induced reactive arthritis. Arthritis Rheum 2010', 2010, 'https://pmc.ncbi.nlm.nih.gov/articles/PMC2907099', 'abstract only'),
+  S('clegg', 'Clegg DO and others. Sulfasalazine and placebo in the treatment of reactive arthritis. Arthritis Rheum 1996', 1996, 'https://doi.org/10.1002/art.1780391211', 'abstract only'),
+  S('afprea', 'Barth WF, Segal K. Reactive arthritis. Am Fam Physician 1999', 1999, 'https://www.aafp.org/pubs/afp/issues/1999/0801/p499.html', 'review'),
+  S('cdcct', 'Chlamydial infections. CDC sexually transmitted infections treatment guidelines', 2021, 'https://www.cdc.gov/std/treatment-guidelines/chlamydia.htm'),
+  S('viral', 'Suresh E. Viral arthritis. Aust Fam Physician 2013', 2013, 'https://www.racgp.org.au/afp/2013/november/viral-arthritis', 'review'),
+  S('parvo', 'Servey JT and others. Clinical presentations of parvovirus B19 infection. Am Fam Physician 2007', 2007, 'https://www.aafp.org/pubs/afp/issues/2007/0201/p373.html', 'review'),
+  S('chik', 'Amaral JK and others. Chronic chikungunya arthritis and rheumatoid arthritis. Am J Med 2020', 2020, 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7385732', 'review'),
+  S('orchard', 'Orchard TR and others. Peripheral arthropathies in inflammatory bowel disease. Gut 1998', 1998, 'https://doi.org/10.1136/gut.42.3.387', 'abstract only'),
+  S('ecco16', 'Harbord M and others. European consensus on extra-intestinal manifestations in inflammatory bowel disease. J Crohns Colitis 2016', 2016, 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4957476'),
+  S('ecco24', 'Gordon H and others. ECCO guidelines on extraintestinal manifestations in inflammatory bowel disease. J Crohns Colitis 2024', 2024, 'https://doi.org/10.1093/ecco-jcc/jjad108', 'read as a copy on a hospital teaching page'),
+  S('jspa', 'Ulkersoy I and others. Prevalence of inflammatory bowel disease in juvenile spondyloarthritis. J Dig Dis 2025', 2025, 'https://doi.org/10.1111/1751-2980.70028', 'abstract only'),
+  S('duet', 'Haroon M and others. Detection of undiagnosed spondyloarthritis in acute anterior uveitis: the DUET algorithm. Ann Rheum Dis 2015', 2015, 'https://doi.org/10.1136/annrheumdis-2014-205358', 'abstract only'),
+  S('italy', 'Bolletta E and others. Spondyloarthritis in patients presenting with acute nongranulomatous anterior uveitis. J Immunol Res 2022', 2022, 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8789471'),
+  S('actaxial', 'Ophthalmology: who to refer. Act on Axial SpA, National Axial Spondyloarthritis Society', 2021, 'https://www.actonaxialspa.com/ophthalmology/'),
+  S('eyecpg', 'Anterior uveitis clinical practice guideline. Royal Victorian Eye and Ear Hospital 2020', 2020, 'https://eyeandear.org.au/wp-content/uploads/2021/11/Anterior-Uveitis-Clinical-Practice-Guideline1.pdf'),
+  S('eyewiki', 'Acute anterior uveitis. EyeWiki, American Academy of Ophthalmology', 2025, 'https://eyewiki.aao.org/Acute_Anterior_Uveitis', 'review'),
+  S('uvstat', 'Anterior uveitis. StatPearls', 2023, 'https://www.ncbi.nlm.nih.gov/books/NBK540993/', 'review'),
+  S('frantz', 'Frantz C and others. Acute anterior uveitis in spondyloarthritis: 301 patients. Clin Exp Rheumatol 2019', 2019, 'https://pubmed.ncbi.nlm.nih.gov/30620268/', 'abstract only'),
+  S('asas', 'Rudwaleit M and others. ASAS classification criteria for peripheral spondyloarthritis. Ann Rheum Dis 2011', 2011, 'https://doi.org/10.1136/ard.2010.133645', 'abstract only'),
+  S('era', 'Weiss PF and others. Children with enthesitis-related arthritis could benefit from treatments for adults with spondyloarthritis. Arthritis Care Res 2022', 2022, 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8178413'),
+  S('sapho', 'Przepiera-Bedzak H, Brzosko M. SAPHO syndrome: a review. Adv Dermatol Allergol 2021', 2021, 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8802951', 'review'),
+  S('whipple', 'Arthritis in Whipple disease: five cases and review (in German). PMC10695860', 2023, 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10695860', 'case series with review'),
+  S('celiac', 'Altaffer AL, Weiss PF. Celiac-associated arthritis: a retrospective cohort study. Pediatr Rheumatol 2023', 2023, 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10152788'),
+];
+
+/* ───────────── 1. psoriatic-arthritis ───────────── */
+const psa: Topic = {
+  id: 'psoriatic-arthritis', name: 'Psoriatic arthritis', short: 'Psoriatic', pillar: 'spine', hue: 14, icon: 'Hand',
+  oneLiner: 'One disease in six places: joints, spine, tendon insertions, whole digits, skin and nails. Look at all six at every visit.',
+  bigIdeas: [
+    'About 1 in 5 people with psoriasis get arthritis. Ask each of them about joints, heels, back and digits every year.',
+    'The skin comes first by about ten years, but about 1 in 10 people start with the joints. Look at the scalp, navel, buttock cleft and nails yourself.',
+    'The pattern gives it away: end finger joints, one whole digit, one side more than the other, bone that is lost and built at the same time.',
+    'A normal CRP and a negative rheumatoid factor do not rule it out.',
+    'Choose the drug by the place that hurts most: the spine does not answer to methotrexate or to IL-23 blockers.',
+    'Aim for minimal disease activity: 5 of 7 simple limits.',
+  ],
+  tools: ['psa-patterns', 'caspar-build', 'sausage-digit', 'psa-domains', 'mda-check'],
+  facts: [
+    F('Words to know', '- Spondyloarthritis: a family of diseases of the spine, sacroiliac joints, tendon insertions and a few limb joints, linked by genes such as HLA-B27.\n- Enthesis: where tendon, ligament or joint capsule enters bone. Enthesitis: inflammation there.\n- Dactylitis: a whole finger or toe swollen like a sausage.\n- Arthritis mutilans: digits shortened by bone loss.\n- Onycholysis: nail lifting off its bed.\n- DIP, PIP, MCP: end, middle and knuckle joints of a finger.', ['ccf', 'mutil', 'enth']),
+    F('Who gets it, and when', '- 19.7 of 100 people with psoriasis have it (266 studies), and 3.3 of 100 under age 18.\n- New cases: up to 2.7 per 100 people with psoriasis a year.\n- Skin leads joints by a median of 10 to 11 years. In nearly 10% the joints come first.\n- Higher risk: severe psoriasis (5.4 times), nail pits (2.5 times), joint pain without swelling (2.2 times), higher weight, a relative with the arthritis.', ['prev', 'eder', 'zabotti', 'afpps', 'ccf']),
+    F('Why the insertion matters', 'In people with the right genes, ordinary pull on an insertion sets off IL-23, IL-17 and TNF. Inflammation spills into the joint lining and the tendon sheath beside it. The repair overshoots: new bone grows as spurs and fluff while the joint is being eaten. That is why one film can show both.', ['enth']),
+    F('Five patterns', '- Few joints, uneven sides: 70 to 80% at the start.\n- Many joints, both sides, like [[ra-diagnosis]]: 5 to 20%.\n- Mainly end finger joints with nail disease: about 10%.\n- Mainly spine and sacroiliac joints: 5 to 20%, often one-sided ([[axspa-diagnosis]]).\n- Mutilans: rare.\nPatterns overlap and change over the years, so describe today’s joints rather than a fixed type.', ['ccf']),
+    F('Dactylitis', 'About 48% have it at some time; two thirds of those only in the feet, most often the fourth toe. On ultrasound the main finding is flexor tendon sheath inflammation (83 to 94%), then soft tissue edema (75 to 91%); a joint is inflamed in about half. A hot tender digit is active. A cold thick one is late. It marks a worse course and more damage on films.', ['dact']),
+    F('Nails and hidden skin', 'Nails are affected in about half of people with psoriasis and up to 80% of those with the arthritis: pits, onycholysis, thick crumbling edges, small brown-red oil spots. The nail root and the end-joint tendon share one insertion. Check the scalp line, behind the ears, navel, buttock cleft and soles. On brown and black skin plaques look violet or dark brown. Skin care: see Derm Master.', ['nail', 'afpps']),
+    F('Screen every person with psoriasis', 'PEST is a five-question screen: a joint ever swollen, ever told of arthritis, nail pits, heel pain, a whole swollen digit. Refer at 3 or more. In the first test it caught 92% with a specificity of 78%. It does not ask about the back, so add one question: back pain for over 3 months that began before 45 and eases with movement?', ['pest', 'afpps']),
+    F('CASPAR: 3 points', 'Entry: inflammation of a joint, the spine or an insertion. Then add:\n- psoriasis now 2 (or a past history 1, or a family history 1: only one of the three counts)\n- psoriatic nails 1\n- dactylitis now or in the past 1\n- negative rheumatoid factor 1\n- fluffy new bone beside a joint on a hand or foot film 1\nThree points: sensitivity 91%, specificity 99%. A person can score without any skin disease today.', ['caspar']),
+    F('Films', '- Fluffy new bone near the joint edge, away from osteophytes.\n- Bites at the joint edge that grow inward; the thinned end sits in a widened base: pencil in cup.\n- One finger joint fused beside one destroyed.\n- No bone thinning around the joint, unlike rheumatoid disease.\nIn mutilans, 41% showed bone loss and 16% pencil-in-cup. See [[joint-images]].', ['caspar', 'mutil', 'ccf']),
+    F('Measure: MDA and DAPSA', 'Minimal disease activity (MDA) is 5 of 7:\n- tender joints 1 or fewer\n- swollen joints 1 or fewer\n- tender insertions 1 or fewer\n- skin 3% or less of the body (or PASI 1 or less)\n- pain 15 or less of 100\n- patient global 20 or less of 100\n- HAQ disability 0.5 or less\nDAPSA adds tender (of 68), swollen (of 66), pain (0 to 10), global (0 to 10) and CRP in mg/dL: up to 4 remission, to 14 low, to 28 moderate, above that high.', ['mda', 'dapsa']),
+    F('Treat to a target', 'In TICOPA (206 people, early disease) visits every 4 weeks with a step up until MDA raised the odds of a 20% response at 48 weeks (odds ratio 1.91, 95% CI 1.03 to 3.55) against usual care every 12 weeks. Serious adverse events: 14 vs 6 of 100. EULAR asks for half the activity gone by 3 months and the target by 6 months.', ['ticopa', 'eular']),
+    F('Limb joints: the ladder', '- Mild, few joints: NSAID for about 4 weeks, plus a steroid injection into the joint.\n- Many joints, or few with a bad sign (damage, high CRP, dactylitis, nails): methotrexate within weeks, 20 to 25 mg once a week, judged at 12 weeks. See [[methotrexate]].\n- Not enough: a TNF, IL-17, IL-23 or IL-12/23 blocker. EULAR ranks none first for joints.\n- JAK inhibitor after a biologic, with care from age 65, in smokers, and with heart, cancer or clot risk.\n- Oral steroids: not recommended.\nThe ACR (2018) put a TNF blocker ahead of methotrexate in new disease.', ['eular'], { varies: true }),
+    F('Drug by place', '- Spine: NSAID, then TNF, IL-17 or JAK. Not methotrexate, not IL-23.\n- Insertions: NSAID or careful injection, then any of the biologics or JAK.\n- Skin: IL-17, IL-23 or IL-12/23.\n- Uveitis: a TNF antibody (adalimumab, infliximab), not etanercept.\n- Active bowel disease: TNF antibody, IL-23, IL-12/23 or JAK, not IL-17.\n- Mild disease with no room for these: apremilast, which has no proof of protecting bone.', ['eular', 'grappa']),
+    F('Trials in numbers', 'Share with a 20% response (ACR20) unless named:\n- Methotrexate 20 mg 51%, etanercept 61%, both 65% (24 weeks)\n- Guselkumab 64% vs placebo 33% (24 weeks); films progressed less in APEX\n- Upadacitinib 15 mg 71%, adalimumab 65%, placebo 36% (12 weeks)\n- Bimekizumab 44%, adalimumab 46%, placebo 10% for a 50% response (16 weeks)\n- Secukinumab 67% vs adalimumab 62% (52 weeks, not superior)\n- Ixekizumab 36% vs adalimumab 28% for joints and clear skin together.', ['seam', 'disc2', 'apex', 'select', 'optimal', 'exceed', 'spirit']),
+    F('Adult doses', '- Adalimumab 40 mg every 2 weeks; etanercept 50 mg weekly.\n- Secukinumab 150 mg every 4 weeks (300 mg with marked skin disease), after weekly doses at weeks 0 to 4.\n- Ixekizumab 160 mg, then 80 mg every 4 weeks. Bimekizumab 160 mg every 4 weeks.\n- Guselkumab 100 mg at weeks 0 and 4, then every 8. Risankizumab 150 mg at weeks 0 and 4, then every 12.\n- Upadacitinib 15 mg daily; tofacitinib 5 mg twice daily.\n- Apremilast 30 mg twice daily after a stepwise start.\nScreening first: [[before-you-suppress]].', ['doses']),
+    F('New in 2026', 'Deucravacitinib 6 mg daily, a TYK2 inhibitor, was approved for adults with psoriatic arthritis in March 2026: ACR20 at 16 weeks 54 vs 34 of 100 and 54 vs 39 of 100. Tildrakizumab, an IL-23 blocker, followed in October 2026, one injection every 12 weeks: ACR20 at 24 weeks about 35 to 41 vs 23 to 25 of 100. Icotrokinra is approved for plaque psoriasis from age 12, not for the joints.', ['deucra', 'tildra'], { updated: 'Updated 2026' }),
+    F('Children', 'Juvenile psoriatic arthritis is about 5% of juvenile arthritis: arthritis with psoriasis, or arthritis with two of dactylitis, nail pits or onycholysis, and psoriasis in a parent, brother or sister. The rash may come years later. Eye screening is part of care ([[jia-uveitis]]).\n- Secukinumab from age 2: 75 mg under 50 kg (at least 15 kg), 150 mg from 50 kg, weekly for weeks 0 to 4, then every 4 weeks. In JUNIPERA (with enthesitis-related arthritis) 27 vs 55 of 100 flared (hazard ratio 0.28, 0.13 to 0.63).\n- Etanercept from 2 years: 0.8 mg/kg weekly, at most 50 mg.\n- Apremilast from 6 years and 20 kg: 20 mg twice daily, 30 mg from 50 kg.', ['jpsa', 'junipera', 'doses']),
+    F('The whole person', 'Obesity, metabolic syndrome, heart disease and depression travel with this disease and change drug choice. Weigh, measure blood pressure, glucose, lipids and liver tests, ask about mood, sleep and alcohol. Uveitis occurs in about 25 of 100 over time.', ['eular', 'uvprev']),
+  ],
+  traps: [
+    'Ruling it out because the CRP is normal, or because the patient "has only a little dandruff".',
+    'Calling a swollen toe gout for the third time without asking about psoriasis. Uric acid is often high in both.',
+    'Reading end finger joint swelling in a 40-year-old as osteoarthritis without looking at the nails.',
+    'Treating the back with methotrexate.',
+    'Giving an IL-17 blocker to a person with active Crohn disease.',
+    'Counting a past, present and family history of psoriasis as three separate CASPAR items.',
+  ],
+};
+const psaQ: Question[] = [
+  Q('psoriatic-arthritis', 1, 'A 38-year-old electrician has a swollen right index DIP joint, a sausage-like left fourth toe and eight nail pits. He has never had a rash. His brother has psoriasis. Rheumatoid factor is negative. What is his CASPAR score?', ['2: not classified, since he has no skin disease', '3: just classified', '4: classified', '5: classified'], 2, 'Family history 1, nails 1, dactylitis 1 and negative rheumatoid factor 1 make 4. Current skin disease is not required, which is the point of the score. A score of 5 would need fluffy new bone on a film or present psoriasis in place of the family history.', ['caspar']),
+  Q('psoriatic-arthritis', 2, 'A 45-year-old woman with psoriatic arthritis has taken methotrexate 20 mg a week for 5 months. Her fingers are quiet. She now wakes at 4 a.m. with buttock pain, and MRI shows active sacroiliitis. Two NSAIDs failed. Which drug fits best?', ['Raise methotrexate to 25 mg', 'Guselkumab 100 mg', 'Add sulfasalazine 1 g twice daily', 'Secukinumab 150 mg'], 3, 'The spine answers to TNF, IL-17 or JAK blockade after NSAIDs. Methotrexate and sulfasalazine do not work on the spine. Guselkumab blocks IL-23, which EULAR does not recommend for axial disease although it works for skin and limb joints.', ['eular', 'doses']),
+  Q('psoriatic-arthritis', 3, 'Which film finding points to psoriatic arthritis rather than rheumatoid arthritis?', ['Even joint space loss at both wrists', 'Fluffy new bone beside an eroded DIP joint', 'Thin bone around the MCP joints', 'Early bites at the fifth MTP joint'], 1, 'Building bone beside a joint that is being eaten is the mark of psoriatic disease. Thin bone near the joints and even wrist loss are typical of rheumatoid disease. The fifth MTP can be bitten early in both.', ['caspar', 'ccf']),
+  Q('psoriatic-arthritis', 4, 'A 29-year-old man has psoriatic arthritis with dactylitis and 12% skin involvement. He also has active Crohn disease with weekly bloody stool. Methotrexate failed. Which choice is wrong for him?', ['Adalimumab', 'Risankizumab', 'Ixekizumab', 'Upadacitinib'], 2, 'IL-17 blockers such as ixekizumab can worsen inflammatory bowel disease and are not recommended when it is active. TNF antibodies, IL-23 blockers and JAK inhibitors are used for both diseases.', ['eular']),
+  Q('psoriatic-arthritis', 5, 'At a visit a patient has: tender joints 1, swollen joints 0, tender insertions 0, skin 2%, pain 35 of 100, global 30 of 100, HAQ 0.4. Is she in minimal disease activity?', ['Yes: 5 of 7 are met', 'Yes, because no joint is swollen', 'No: pain and global must both be met', 'No: the CRP is missing'], 0, 'Tender, swollen, insertions, skin and HAQ are met: 5 of 7. Pain and global miss their limits (15 and 20), which is allowed. CRP is no part of MDA; it belongs to the DAPSA. Pain at 35 still deserves its own question: sleep, mood, worn joints.', ['mda', 'dapsa']),
+  Q('psoriatic-arthritis', 6, 'A 6-year-old girl has a swollen knee and a whole swollen second toe for 3 months. She has no rash. Which added finding would let you call this juvenile psoriatic arthritis?', ['A positive ANA at 1:320', 'Psoriasis in a grandfather', 'HLA-B27', 'Her father’s psoriasis'], 3, 'Without a rash the rule needs two of three: dactylitis, nail pits or onycholysis, psoriasis in a first-degree relative. A parent counts, a grandparent does not. ANA raises her eye risk but does not name this type. HLA-B27 belongs to enthesitis-related arthritis.', ['jpsa']),
+  Q('psoriatic-arthritis', 7, 'A dermatology nurse asks which patient with psoriasis is most likely to develop arthritis in the next years. Which finding raises the risk most among these?', ['Plaques limited to one elbow for 20 years', 'Itch that disturbs sleep', 'Severe skin disease with pitted nails', 'Guttate rash after a sore throat at age 15'], 2, 'In the Toronto cohort severe psoriasis raised the risk 5.4 times and nail pits 2.5 times. Itch and a limited old plaque were not predictors there. New joint pain in such a person calls for an examination, not for a rheumatoid factor.', ['eder', 'zabotti']),
+];
+const psaCards = C('psoriatic-arthritis', [
+  ['Enthesis', 'The place where a tendon, ligament or joint capsule enters bone'],
+  ['Dactylitis', 'A whole digit swollen: mainly flexor sheath inflammation with soft tissue edema; joints in about half'],
+  ['CASPAR cut-off', '3 points with inflammatory joint, spine or insertion disease. Psoriasis now counts 2'],
+  ['Share of people with psoriasis who have arthritis', 'About 20 of 100; about 3 of 100 under age 18'],
+  ['Minimal disease activity', '5 of 7: tender ≤1, swollen ≤1, insertions ≤1, skin ≤3%, pain ≤15, global ≤20, HAQ ≤0.5'],
+  ['DAPSA bands', '≤4 remission, ≤14 low, ≤28 moderate, >28 high. Sum of 68 tender + 66 swollen + pain + global + CRP (mg/dL)'],
+  ['Pencil in cup', 'The bone end whittled to a point sits in a widened base: late psoriatic damage'],
+  ['PEST', 'Five questions; refer at 3 or more. It does not ask about the back'],
+  ['Drug classes that do not help the psoriatic spine', 'Methotrexate and other older tablets; IL-23 blockers are not recommended there'],
+  ['Juvenile psoriatic arthritis without a rash', 'Arthritis plus 2 of: dactylitis, nail pits or onycholysis, psoriasis in a first-degree relative'],
+]);
+const psaCases: CaseFile[] = [
+  K('psoriatic-arthritis', 1, 'The third "gout attack"', 'Urgent care, Riviera Beach. A 47-year-old bus driver, Black, two teenagers, employer insurance.', [
+    step('His right fourth toe has been swollen and sore for 5 weeks. Two visits elsewhere ended with colchicine for gout. It never helped. What do you look for first?', [['Uric acid', '7.4 mg/dL (440 µmol/L)', 'high'], ['Temperature', '98.2 °F (36.8 °C)'], ['BMI', '33 kg/m²', 'high']], [
+      ['-Ask about beer and shellfish and start allopurinol', 'Uric acid is often a little high in psoriasis and in heavier people. Five weeks without relief is not how gout behaves.'],
+      ['+Whole toe or one joint? Then nails and hidden skin', 'Right. Gout takes a joint for days. A whole toe for weeks is dactylitis until shown otherwise.'],
+      ['-Send him for a toe amputation opinion', 'Nothing suggests dead or infected tissue.'],
+      ['-Order an ANA', 'It would not explain one swollen toe.'],
+    ]),
+    step('The whole toe is thick and tender. Six fingernails are pitted. Behind the ears and in the buttock cleft you find dark violet, scaly patches he calls "dry skin". The left heel hurts at its back. How many CASPAR points before any test?', [['Patches', 'violet-brown, scaly'], ['Nails', '6 pitted'], ['Left Achilles insertion', 'tender', 'high']], [
+      ['-2', 'Psoriasis now is 2 alone. Nails and the digit add more.'],
+      ['-3', 'Count again: psoriasis 2, nails 1, dactylitis 1.'],
+      ['+4', 'Right: psoriasis 2, nails 1, dactylitis 1. A negative rheumatoid factor or new bone would add to it, but he is already classified.'],
+      ['-6', 'That needs the rheumatoid factor and the film as well.'],
+    ]),
+    step('The foot film shows fluffy bone beside the fourth toe joint. CRP is 4 mg/L. Rheumatology can see him in 3 weeks. What now?', [['CRP', '4 mg/L'], ['Rheumatoid factor', 'negative'], ['Creatinine', '0.9 mg/dL']], [
+      ['+Naproxen, stop colchicine, baseline labs', 'Right. Normal CRP does not weaken the diagnosis. Hepatitis B and C, blood count and liver tests now save a visit later.'],
+      ['-Prednisone 40 mg for two weeks, then stop', 'EULAR advises against oral steroids here.'],
+      ['-Wait: with a normal CRP it cannot be active', 'Many patients have a normal CRP while digits and heels are inflamed.'],
+      ['-Antibiotics for cellulitis of the toe, then a review in a month', 'Five weeks, no fever and no spreading redness speak against infection.'],
+    ]),
+    step('Rheumatology finds 3 swollen joints, dactylitis and nail disease. What is the reasonable next step?', [['Swollen joints', '3', 'high'], ['Skin', '4% of the body', 'high'], ['Alcohol', '2 beers a week']], [
+      ['-NSAID alone for a year', 'Dactylitis, nails and new bone are bad signs. NSAID alone is for mild disease and weeks.'],
+      ['+Weekly methotrexate now, judged at 12 weeks', 'Right. Few joints with bad signs are treated like many joints. Check that he knows: one day a week, never daily.'],
+      ['-Hydroxychloroquine', 'It has no place in psoriatic arthritis.'],
+      ['-Surgery to remove the swollen sheath', 'Drugs come first, or a small steroid injection into the sheath.'],
+    ]),
+    step('At 6 months on methotrexate and then adalimumab: tender 1, swollen 0, insertions 0, skin 1%, pain 10, global 15, HAQ 0.1. He asks what is left to do.', [['BP', '148/92 mm Hg', 'high'], ['HbA1c', '6.3%', 'high']], [
+      ['-Nothing: he meets 7 of 7', 'The joints do. His blood pressure and glucose do not.'],
+      ['-Stop both drugs today', 'He has been well for weeks, not in lasting remission. Any reduction is slow and planned.'],
+      ['-Repeat the foot film every month', 'It would not change care.'],
+      ['+Treat pressure, weight and glucose', 'Right. Heart and metabolic disease travel with psoriasis and shorten life more than his toe does.'],
+    ]),
+  ], 'A whole toe swollen for weeks is dactylitis. Undress the skin and look at the nails before you call it gout again.', ['caspar', 'eular', 'dact', 'mda']),
+  K('psoriatic-arthritis', 2, 'A swollen toe and a clean skin', 'Pediatric clinic, Lake Worth. A 7-year-old girl with her father, a landscaper.', [
+    step('Her left knee has been swollen for 10 weeks and she limps until after breakfast. She has no pain on the playground. What on examination would shift you from a common oligoarthritis?', [['Temperature', '98.1 °F (36.7 °C)'], ['Left knee', 'effusion', 'high'], ['Height', '50th percentile']], [
+      ['-A warm knee', 'Warmth is part of any inflamed knee.'],
+      ['-Thigh muscle loss on that side', 'It shows the time that has passed, not the type.'],
+      ['+One whole swollen toe or pitted nails', 'Right. Either one opens the path to juvenile psoriatic arthritis, even without a rash.'],
+      ['-Loose joints', 'Bendy joints do not swell for 10 weeks.'],
+    ]),
+    step('The right second toe is swollen along its whole length. The nails are smooth and the skin clear. What do you ask the father?', [['Nails', 'normal'], ['Skin and scalp', 'clear']], [
+      ['+Does he, her mother or a sibling have psoriasis?', 'Right. He shows you his elbows. That makes dactylitis plus a first-degree relative: the rule is met.'],
+      ['-Whether anyone has gout', 'Gout is rare in children and does not swell a toe for weeks.'],
+      ['-Whether she drinks milk', 'It has nothing to do with it.'],
+      ['-Which grandparents had arthritis', 'Grandparents do not count, and "arthritis" could be anything.'],
+    ]),
+    step('Which visit must be booked now although nothing hurts there?', [['ANA', '1:160', 'high'], ['ESR', '24 mm/h', 'high']], [
+      ['-Heart ultrasound', 'Nothing points to the heart.'],
+      ['-Hearing test', 'Not part of this disease.'],
+      ['-Dermatology for a biopsy of clear skin', 'There is nothing to sample.'],
+      ['+Slit-lamp eye examination', 'Right. Chronic uveitis in a young child is silent, and her type and ANA put her at risk.'],
+    ]),
+    step('An injection into the knee works for 4 months. Then knee, toe and a wrist swell. What is next?', [['Swollen joints', '4', 'high'], ['Weight', '23 kg']], [
+      ['-Naproxen alone for another half year', 'It eases pain and does not stop spread to a wrist.'],
+      ['+Methotrexate, then a biologic if not enough', 'Right. Etanercept from age 2 and secukinumab 75 mg at her weight are labeled for this disease if methotrexate fails.'],
+      ['-Prednisone daily until puberty', 'It would cost height and bone.'],
+      ['-A cast on the wrist', 'Rest stiffens joints and wastes muscle.'],
+    ]),
+    step('At 11 she is well, but a scaly plaque appears on her scalp. Her father asks whether the diagnosis was wrong before.', [['Swollen joints', '0'], ['Scalp', 'one plaque, 3 cm']], [
+      ['-Yes, it was ordinary juvenile arthritis until today', 'The rule never needed the rash.'],
+      ['-The plaque is a side effect and all drugs must stop', 'TNF blockers can cause a psoriasis-like rash, but this fits the disease itself. Talk before you stop.'],
+      ['+No: in children the joints often lead the skin', 'Right. Treat the scalp, ask about teasing at school, and look at the nails again.'],
+      ['-It proves that treatment has failed', 'Her joints are quiet. The skin is one more place to follow.'],
+    ]),
+  ], 'In a child, one whole swollen digit and a parent with psoriasis make the diagnosis years before any rash.', ['jpsa', 'doses', 'junipera']),
+];
+
+/* ───────────── 2. reactive-arthritis ───────────── */
+const rea: Topic = {
+  id: 'reactive-arthritis', name: 'Arthritis after an infection', short: 'Reactive', pillar: 'spine', hue: 352, icon: 'Bug',
+  oneLiner: 'Diarrhea or a genital infection, a quiet gap of 1 to 4 weeks, then a swollen knee, ankle or heel with no living germ to grow.',
+  bigIdeas: [
+    'Ask about the last six weeks: diarrhea, travel, new partner, discharge, sore throat. The patient rarely links it to the knee.',
+    'A single hot joint is infected until fluid says otherwise. Reactive arthritis is the second thought.',
+    'The famous triad of joint, eye and urethra is missing in most patients. Do not wait for it.',
+    'HLA-B27 raises the risk of severe and long disease. It does not make the diagnosis.',
+    'Treat the genital infection and the partners. Antibiotics do not shorten the arthritis.',
+    'Most people are well in 3 to 5 months. About 1 in 5 has joint trouble that lasts.',
+  ],
+  tools: ['after-infection', 'viral-or-not', 'reactive-course'],
+  facts: [
+    F('Words to know', '- Reactive arthritis: joint inflammation after an infection elsewhere, with no germ that grows from the joint.\n- Urethritis: inflamed urethra, with burning or discharge, or silent.\n- Keratoderma blennorrhagicum: thick, scaly, pustular patches on soles and palms.\n- Circinate balanitis: painless, ring-shaped shallow sores on the glans.\n- NAAT: a test that copies the germ’s genes from urine or a swab.\nThe old name honored a Nazi physician and is no longer used.', ['stat', 'hannu', 'afprea']),
+    F('Which germs', '- Gut: Salmonella, Shigella, Campylobacter, Yersinia; also Clostridioides difficile and some E. coli.\n- Genital: Chlamydia trachomatis above all.\nOften no germ is found: the stool is clear by the time the knee swells, and chlamydia may never have caused symptoms. A sore throat with streptococcus leads to other diseases: [[rheumatic-fever]].', ['stat', 'enteric']),
+    F('How often', 'Out of 100 people with a proven gut infection (87 studies): Yersinia 5, Salmonella 4, Campylobacter 3, Shigella 1, E. coli 1. After genital infection 2 to 4 of 100. Studies differ widely, since some only asked about pain. In the whole population 0.6 to 27 new cases per 100,000 a year.', ['enteric', 'stat', 'hannu']),
+    F('Timing', 'Joints start 1 to 4 weeks after the infection; the accepted window is 3 days to 6 weeks. In one Salmonella outbreak the median was 8.5 days. Joint pain in the first hours of a fever is the infection itself. A first swollen joint three months later needs another explanation.', ['hannu', 'stat', 'bovis', 'afprea']),
+    F('Why sterile joints swell', 'Pieces of the germ, and in chlamydia living but dormant germs, reach the joint lining. Immune cells primed in gut or urethra follow. HLA-B27 may present such pieces wrongly or misfold and stress the cell. Cultures stay negative, yet gene tests of the lining can find chlamydia.', ['stat', 'carter']),
+    F('The joints', 'One to a few large joints, uneven, mostly below the waist: knee, ankle, foot. Whole toes swell. Heel pain from the Achilles or plantar insertion in about 30%. Low back and buttock pain is common early. Hands join in less often, usually as one swollen finger.', ['stat', 'afprea']),
+    F('Skin, eye and mucosa', '- Conjunctivitis in about 30%: mild, sticky, both eyes, gone in days.\n- Uveitis: pain, light hurts, small pupil. Same-day eye care ([[gut-eye-joint]]).\n- Keratoderma on soles, ring-shaped balanitis, painless mouth ulcers, nail changes without pits.\nThese signs look like psoriasis under the microscope as well. The story tells them apart.', ['stat', 'afprea']),
+    F('First rule out infection in the joint', 'Aspirate a hot single joint before you use the word reactive: cell count, Gram stain, culture, crystals ([[joint-fluid]], [[hot-joint]]). In a sexually active person with fever, skin pustules or tendon pain, think of gonorrhea and swab every exposed site. Gonorrhea in a joint is an infection with its own cure.', ['stat', 'afprea']),
+    F('Tests that change care', '- NAAT for chlamydia and gonorrhea (urine or swab), even without symptoms.\n- HIV and syphilis tests. In HIV the arthritis can be the first sign and more severe.\n- Stool culture or gene panel if diarrhea is still present.\n- CRP, blood count; films are normal at first.\n- HLA-B27: positive in 30 to 50% overall and in 60 to 80% of hospital patients, but in 42% after Salmonella and only 14% after Campylobacter in the community. It hints at outlook, not at cause.', ['stat', 'campy', 'salm', 'afprea', 'hannu']),
+    F('Treating the joints', '- Full-dose NSAID with food: naproxen 500 mg twice daily or slow-release indomethacin 75 mg twice daily, if kidneys, stomach and heart allow.\n- Steroid injection into one or two joints once infection is excluded.\n- Not enough after some months: sulfasalazine 2 g a day. In 134 people 62 vs 48 of 100 responded at 36 weeks.\n- Lasting severe disease: methotrexate or a TNF blocker, used on small studies only.', ['clegg', 'afprea', 'stat']),
+    F('Antibiotics: for the infection, not the joint', '- Chlamydia: doxycycline 100 mg twice daily for 7 days. Treat partners of the last 60 days, no sex for 7 days, test again in 3 months.\n- Gut infection: only if the infection itself calls for it. Early quinolones and travel antibiotics did not prevent arthritis.\n- For the arthritis: 12 trials, no clear gain (risk of not reaching remission 0.74, 95% CI 0.49 to 1.10), nearly double the stomach side effects.\n- Chronic disease with chlamydia genes found: 6 months of a rifampin pair helped 17 of 27 vs 3 of 15 on placebo. One small trial; not routine.', ['cdcct', 'bovis', 'travel', 'barber', 'carter'], { varies: true }),
+    F('Course', 'Most recover in 3 to 5 months. Symptoms past 6 months count as chronic. About 15 to 30% keep some joint problem, and it returns in 25 to 50%, often after a new infection. Longer disease goes with HLA-B27, hip involvement and the full triad. Some later meet the criteria for [[axspa-diagnosis]].', ['stat', 'hannu']),
+    F('Children', 'It follows gut infection far more often than genital. In a Salmonella outbreak 8 of 100 children and 12 of 100 adults got it, no clear difference; after Campylobacter in Finland no child did. Most have a few swollen leg joints for weeks. Exclude septic arthritis, Lyme disease where ticks carry it, leukemia and [[rheumatic-fever]]. Genital chlamydia in a child before the teen years means a same-day child protection referral.', ['bovis', 'campy']),
+    F('Viral arthritis is the great mimic', '- Parvovirus: small hand joints on both sides, more in women, usually gone in 3 weeks; IgM 89% sensitive.\n- Chikungunya: travel or local spread, high fever, hands, wrists and ankles; over 40% still have symptoms after 3 months.\n- Hepatitis B: hives and symmetric joints before the jaundice.\n- Hepatitis C: test in any new polyarthritis.\n- Rubella: 30 to 50% of infected women, about 2 weeks.\n- HIV: arthritis or joint pain in about 5%.', ['parvo', 'chik', 'viral']),
+  ],
+  traps: [
+    'Injecting steroid into a hot knee before the culture is negative.',
+    'Not asking about sex because the patient is 16, 65 or married.',
+    'Ruling it out because there is no eye or urine trouble.',
+    'Ordering HLA-B27 to prove it.',
+    'Treating the arthritis with months of antibiotics after food poisoning.',
+    'Treating the patient’s chlamydia and forgetting the partner. The next infection brings the next flare.',
+  ],
+};
+const reaQ: Question[] = [
+  Q('reactive-arthritis', 1, 'A 24-year-old man has a swollen left knee and heel pain that began 3 weeks after a weekend of diarrhea. He feels well, temperature 99.3 °F (37.4 °C). What comes first?', ['HLA-B27 typing', 'Fluid from the knee', 'Naproxen and a review', 'Stool culture'], 1, 'The story fits reactive arthritis, but a single swollen knee is an infection until the fluid says otherwise. HLA-B27 cannot confirm it. NSAIDs follow the aspiration. Three weeks later the stool is often clear, and the result would not protect his joint.', ['stat', 'hannu']),
+  Q('reactive-arthritis', 2, 'Urine NAAT is positive for chlamydia in a 27-year-old woman with new ankle arthritis. She asks what the antibiotic will do for the ankle. What is the honest answer?', ['It will settle the ankle within a week', 'She needs 6 months of it to protect the joint', 'It cures the infection, not the ankle', 'It is not needed, since she has no discharge'], 2, 'Doxycycline for 7 days clears the infection, protects partners and lowers the risk of pelvic disease. Pooled trials show no clear effect on the arthritis. The six-month rifampin pairs were tested only in chronic, gene-positive disease. Silent chlamydia always needs treatment.', ['cdcct', 'barber', 'carter']),
+  Q('reactive-arthritis', 3, 'Which time course fits reactive arthritis best?', ['Swollen knee 2 weeks after Salmonella', 'Aching everywhere on day 1 of a fever', 'Swollen ankle 6 months after a trip', 'Joint pain that moves daily, 3 weeks after a sore throat'], 0, 'The usual gap is 1 to 4 weeks, with an accepted window of 3 days to 6 weeks. Aches on the first day are the infection itself. Six months is too long. Arthritis that moves from joint to joint after a sore throat is rheumatic fever until excluded.', ['hannu', 'stat']),
+  Q('reactive-arthritis', 4, 'A 31-year-old man has had reactive arthritis of both knees and an ankle for 7 months. Naproxen and two injections gave short relief. HIV and gonorrhea tests are negative. Which next step has a placebo-controlled trial behind it?', ['Colchicine', 'Hydroxychloroquine', 'Prednisone 20 mg daily for a year', 'Sulfasalazine 2 g a day'], 3, 'In 134 people who had failed NSAIDs, sulfasalazine 2 g a day brought a response in 62% vs 48% with placebo at 36 weeks. The gain is modest: about one extra responder in 7 treated. Long prednisone costs bone and was not tested.', ['clegg']),
+  Q('reactive-arthritis', 5, 'A nurse, 34, returns from the Caribbean with 3 days of high fever and rash. Eight weeks later both wrists, knuckles and ankles are still swollen. Rheumatoid factor and anti-CCP are negative. Which test is most useful?', ['HLA-B27', 'Urine NAAT for chlamydia', 'Chikungunya IgM and IgG', 'Stool culture'], 2, 'Fever and rash after travel, then symmetric small joints for weeks, is chikungunya; over 40% have symptoms beyond 3 months. Reactive arthritis takes a few large leg joints. A negative rheumatoid panel does not exclude rheumatoid disease, but the travel story should be tested first.', ['chik']),
+  Q('reactive-arthritis', 6, 'What is the best use of HLA-B27 in suspected reactive arthritis?', ['It separates reactive from septic arthritis', 'It is optional: a hint about outlook, not proof', 'A negative result excludes the diagnosis', 'A positive result means antibiotics are needed'], 1, 'About half or more of patients seen outside hospital are negative (only 14% were positive after Campylobacter), and many healthy people carry the gene. It goes with a longer and harder course. Fluid culture, not a gene, separates septic arthritis.', ['campy', 'hannu', 'stat']),
+  Q('reactive-arthritis', 7, 'An 8-year-old boy has a swollen right knee 12 days after Salmonella diarrhea. Fluid: 9,000 white cells per µL, Gram stain and culture negative. He plays and eats. What do you tell his mother?', ['Antibiotics for 6 weeks will protect the knee', 'He has juvenile arthritis for life', 'The knee needs a cast for a month', 'Ibuprofen; most children are well in weeks'], 3, 'A sterile knee within the window after Salmonella fits reactive arthritis, which mostly fades over weeks to a few months. Antibiotics do not shorten it. Juvenile arthritis needs at least 6 weeks and no other cause. A cast stiffens the joint.', ['bovis', 'stat']),
+];
+const reaCards = C('reactive-arthritis', [
+  ['Reactive arthritis', 'Sterile joint inflammation 1 to 4 weeks after a gut or genital infection'],
+  ['Accepted window after infection', '3 days to 6 weeks'],
+  ['The four classic gut germs', 'Salmonella, Shigella, Campylobacter, Yersinia'],
+  ['The main genital germ', 'Chlamydia trachomatis; often silent. NAAT on urine or a swab'],
+  ['Keratoderma blennorrhagicum', 'Thick, scaly, pustular patches on soles and palms; looks like pustular psoriasis'],
+  ['How often is the full triad present?', 'In a minority. Never wait for joint, eye and urethra together'],
+  ['HLA-B27 in reactive arthritis', '30 to 50% overall, 60 to 80% in hospital series. Marks outlook, does not diagnose'],
+  ['Sulfasalazine trial', '2 g a day for 36 weeks: 62 vs 48 of 100 responded'],
+  ['Outlook', 'Most well in 3 to 5 months; 15 to 30% with lasting joint trouble; returns in 25 to 50%'],
+  ['Parvovirus arthritis', 'Symmetric small hand joints, usually gone in 3 weeks. IgM proves it'],
+]);
+const reaCases: CaseFile[] = [
+  K('reactive-arthritis', 1, 'The runner with the hot knee', 'Emergency department, Fort Lauderdale. A 26-year-old line cook who runs half marathons, no insurance.', [
+    step('His right knee swelled over 4 days. The left heel hurts on the first steps. He blames his running shoes. Which question matters most?', [['Temperature', '99.7 °F (37.6 °C)'], ['Right knee', 'warm, large effusion', 'high'], ['Heart rate', '84/min']], [
+      ['-How many miles does he run a week?', 'Overuse does not make a large warm effusion with heel pain on the other side.'],
+      ['-Does gout run in the family?', 'Possible, but he is 26 and the heel is not explained.'],
+      ['+Any diarrhea, discharge, burning or new partner in 6 weeks?', 'Right. He had mild burning 3 weeks ago after a new partner. It went away and he forgot it. Ask in private and without judgment.'],
+      ['-Does he crack his knuckles?', 'It causes no arthritis.'],
+    ]),
+    step('Which step now?', [['CRP', '62 mg/L', 'high'], ['White cells', '11,200/µL', 'high']], [
+      ['+Aspirate the knee; NAAT, HIV, syphilis', 'Right. The fluid rules on infection and crystals, and the other tests find the trigger and what else came with it.'],
+      ['-Steroid injection for quick relief', 'Never into a hot knee before the culture is back.'],
+      ['-MRI of the knee', 'It shows fluid you can already feel and delays the needle.'],
+      ['-Send him home with naproxen and a brace, review if fever appears', 'Gonorrhea and staphylococcus can start without high fever.'],
+    ]),
+    step('Fluid: 18,000 white cells per µL, no crystals, Gram stain negative. NAAT: chlamydia positive, gonorrhea negative. HIV negative. The culture shows no growth at 48 hours. What do you prescribe?', [['Joint fluid', '18,000 cells/µL', 'high'], ['Chlamydia NAAT', 'positive', 'high'], ['Creatinine', '0.9 mg/dL']], [
+      ['-Doxycycline for 6 months', 'Tested only as part of a rifampin pair in chronic disease.'],
+      ['-Vancomycin for 4 weeks in hospital', 'No germ grew and the story explains the knee.'],
+      ['-Naproxen only', 'His chlamydia, and his partner’s, would stay.'],
+      ['+Doxycycline 7 days, partner care, naproxen', 'Right. 100 mg twice daily for 7 days, partners of the last 60 days, no sex for 7 days, new test in 3 months. Naproxen 500 mg twice daily with food for the joint.'],
+    ]),
+    step('He calls 5 days later: the left eye is red, aches, and light hurts. The pharmacy offers antibiotic drops.', [['Left eye', 'red ring around the iris', 'high'], ['Vision', 'a little blurred', 'low']], [
+      ['-Accept the drops: conjunctivitis is part of this disease', 'Conjunctivitis is sticky and itchy, with clear sight. Ache and light pain point deeper.'],
+      ['+Eye doctor with a slit lamp today', 'Right. This is uveitis until excluded. Steroid and pupil drops within a day prevent scars that glue the iris.'],
+      ['-Wait until the next clinic visit in two weeks, then decide', 'Adhesions can form in days.'],
+      ['-Leftover steroid drops from his sister', 'Without a slit lamp, herpes of the cornea could be missed and made worse.'],
+    ]),
+    step('At 5 months the knee is quiet. Fourteen months later he returns with 4 months of night back pain that eases on the move. HLA-B27 is positive. What now?', [['CRP', '14 mg/L', 'high'], ['Chlamydia NAAT', 'negative']], [
+      ['-A second course of doxycycline', 'The test is negative and the problem is his spine.'],
+      ['-Reassure: this is a runner’s back and will settle with rest and heat', 'Night pain that eases with movement at 27 is inflammatory.'],
+      ['+MRI of the sacroiliac joints; rheumatology', 'Right. Some patients move on to axial spondyloarthritis. The earlier it is named, the earlier it can be slowed.'],
+      ['-Opioids for the nights', 'They do not touch inflammation and bring harm.'],
+    ]),
+  ], 'Ask, aspirate, swab, treat the partner. And tell him now what a painful red eye and a night-time back pain would mean.', ['cdcct', 'stat', 'afprea', 'hannu']),
+  K('reactive-arthritis', 2, 'After the birthday party', 'Pediatric clinic, Boynton Beach. A 9-year-old girl with two fathers and a little brother.', [
+    step('Twelve days ago six children at a party had diarrhea. Hers lasted 5 days. Now the left knee and right ankle are swollen and she hops. What must you exclude first?', [['Temperature', '99.1 °F (37.3 °C)'], ['Weight on the leg', 'yes, with a limp'], ['CRP', '28 mg/L', 'high']], [
+      ['-Growing pains', 'They never swell a joint and never cause a limp by day.'],
+      ['-Juvenile arthritis', 'Possible, but it needs 6 weeks and the absence of another cause.'],
+      ['+Infection in the joint', 'Right. She walks and has no fever, so the risk is low, but Salmonella can seed a joint. Look at her closely and aspirate if in doubt.'],
+      ['-A torn ligament', 'Two joints swelling without injury is inflammation.'],
+    ]),
+    step('Knee fluid: 7,500 white cells per µL, no germ. The stool panel from last week shows Salmonella. A father asks for antibiotics "to clear the joint".', [['Joint culture', 'no growth at 3 days'], ['Stool', 'Salmonella', 'high']], [
+      ['+Explain: antibiotics do not help the joint', 'Right. Outbreak data show no protection, and in a healthy child with simple Salmonella diarrhea they can prolong shedding.'],
+      ['-Amoxicillin for 10 days', 'It treats neither the gut nor the joint.'],
+      ['-Ciprofloxacin for 6 weeks, so that the joint is safe', 'In the Finnish outbreak quinolones did not prevent it.'],
+      ['-A single intravenous dose of ceftriaxone', 'There is no infection in the joint to treat.'],
+    ]),
+    step('What is the plan for the next weeks?', [['Weight', '30 kg'], ['Urine', 'normal']], [
+      ['-Bed rest until all swelling is gone', 'Muscle goes within weeks.'],
+      ['-Prednisone for 3 months', 'Too much drug for a disease that mostly fades by itself.'],
+      ['-No plan: it always settles', 'Some last for months, and a few turn out to be something else.'],
+      ['+Ibuprofen with food, swimming, look again in 2 weeks', 'Right. Write down which joints are swollen. If they still are at 6 weeks, think again: juvenile arthritis, bowel disease.'],
+    ]),
+    step('Seven weeks on, the ankle is quiet and the knee is still swollen. Which step now?', [['Knee', 'effusion', 'high'], ['Appetite', 'poor', 'low'], ['Weight', '28.5 kg', 'low']], [
+      ['-Wait until 6 months, since that is when it becomes chronic', 'Weight loss changes the question.'],
+      ['+Rheumatology, eye check and fecal calprotectin', 'Right. Past 6 weeks juvenile arthritis is possible, and weight loss with a lasting swollen knee can be Crohn disease.'],
+      ['-HLA-B27 only', 'It would not explain the weight.'],
+      ['-Another stool culture and nothing else', 'The Salmonella is history.'],
+    ]),
+    step('Calprotectin is 30 µg/g (normal), the eyes are clear, and an injection into the knee ends the swelling. What do you tell the family for the future?', [['Calprotectin', '30 µg/g'], ['Weight', '30.4 kg']], [
+      ['-Never eat eggs or chicken again', 'Cooked through, both are safe.'],
+      ['-She is immune now', 'A new infection can bring it back.'],
+      ['+It may return after a new gut infection', 'Right. Hand washing, cooked poultry and eggs, no raw milk. A new swollen joint, heel pain or red eye means a visit that week.'],
+      ['-Yearly films of the knee until she is grown', 'A knee without symptoms needs no films.'],
+    ]),
+  ], 'Children get it after gut infections, and it mostly fades. Six weeks and a falling weight are the two signals to think again.', ['bovis', 'stat', 'jspa']),
+];
+
+/* ───────────── 3. gut-eye-joint ───────────── */
+const gej: Topic = {
+  id: 'gut-eye-joint', name: 'Gut, eye and joint together', short: 'Gut & eye', pillar: 'spine', hue: 120, icon: 'Eye',
+  oneLiner: 'Bowel, eye and joint inflame together often enough that one of them should always make you ask about the other two.',
+  bigIdeas: [
+    'Few large joints that swell with the bowel: calm the bowel. Many small joints, or a stiff spine, run on their own clock.',
+    'In bowel disease etanercept and IL-17 blockers are the wrong keys: joints may improve while the gut gets worse.',
+    'A red, aching eye that hates light needs a slit lamp the same day.',
+    'About 40 of 100 adults with a first unexplained attack of acute anterior uveitis have a spondyloarthritis nobody has named.',
+    'Children with juvenile spondyloarthritis can have silent bowel inflammation. A stool test finds it.',
+    'Swollen joints for years with weight loss: think of Crohn disease, celiac disease and, rarely, Whipple disease.',
+  ],
+  tools: ['gut-joint-tracker', 'red-eye-spa', 'spa-family'],
+  facts: [
+    F('Words to know', '- Enteropathic arthritis: joint disease that comes with Crohn disease or ulcerative colitis.\n- Uvea: the iris and the vessel layer behind it. Anterior uveitis (iritis): inflammation in front of the lens.\n- Cells and flare: white cells and leaked protein floating in the fluid of the front chamber.\n- Hypopyon: a level of pus-like cells at the bottom of that chamber.\n- Posterior synechia: iris stuck to the lens.\n- Fecal calprotectin: a white cell protein in stool that rises when the bowel is inflamed.', ['ecco16', 'eyewiki']),
+    F('How common in bowel disease', 'Of 100 people with inflammatory bowel disease about 13 have limb arthritis, 10 sacroiliitis and 3 full ankylosing spondylitis. Joint pain without swelling is far more common. The joints can come years before the bowel is diagnosed.', ['ecco24']),
+    F('Type 1: few and large', 'Fewer than 5 swollen joints, mainly knee and ankle, uneven. 3.6% of people with ulcerative colitis and 6% with Crohn disease. In about 8 of 10 it comes with a bowel flare and goes away by itself, usually within 10 weeks, without damage. Erythema nodosum and sore eyes tend to come along.', ['orchard', 'ecco16']),
+    F('Type 2: many and small', 'Five or more joints, both sides, mostly hands. 2.5% in ulcerative colitis, 4% in Crohn disease. Nearly 9 of 10 have symptoms that persist for months to years, and only 3 to 4 of 10 cases go with bowel flares. Check that it is not rheumatoid arthritis: anti-CCP should be negative.', ['orchard', 'ecco16']),
+    F('The spine', 'Sacroiliitis and spondylitis run apart from the bowel: removing the colon does not stop them. HLA-B27 is found less often than in ordinary ankylosing spondylitis (about 70% vs 94%), so a negative test proves nothing. Work-up as in [[axspa-diagnosis]].', ['ecco16', 'ecco24']),
+    F('Drugs: right and wrong keys', '- Type 1: treat the bowel flare; rest, ice, an injection.\n- NSAID: short courses with a gastroenterologist’s consent, a COX-2 inhibitor first, not in an active flare.\n- Type 2 or lasting limb arthritis: sulfasalazine or methotrexate, then a TNF antibody.\n- Spine: TNF antibody (adalimumab, infliximab); a JAK inhibitor can be considered.\n- Avoid: etanercept and IL-17 blockers.\n- Good for the gut, not for the spine: vedolizumab, ustekinumab.', ['ecco24', 'eular']),
+    F('Find the hidden bowel', 'Ask about loose stool at night, blood, weight loss, mouth ulcers, and pain or discharge around the anus. In 81 children with juvenile spondyloarthritis 19 had raised calprotectin and 18 of those had no bowel complaint; colonoscopy confirmed colitis in 14 of all 81. NSAIDs can raise calprotectin a little: stop them for 2 weeks and repeat before a colonoscopy if the value is borderline.', ['jspa']),
+    F('Acute anterior uveitis: the picture', 'Over a day or two one eye becomes red, aches, waters and hates light; sight blurs a little. The redness is deepest in a ring around the iris. The pupil is small and may turn ragged once the iris sticks. The other eye may be next time. Pain when light shines in the good eye points to the iris. In spondyloarthritis 87% of attacks take one eye, 89% start suddenly, half come back.', ['eyewiki', 'uvprev']),
+    F('Same-day care', 'Send to an eye doctor the same day, at the latest within 24 hours. The slit lamp counts cells in a 1 by 1 mm beam: 1 to 5 trace, 6 to 15 grade 1, 16 to 25 grade 2, 26 to 50 grade 3, above that grade 4. Usual start: steroid drops every hour while awake and a drop that widens the pupil three times a day. Review in 1 week if mild, in 1 to 2 days if severe. Steroid drops are not started without a slit lamp: herpes of the cornea gets worse.', ['eyecpg', 'uvstat', 'eyewiki']),
+    F('From the eye to the back', 'In a Dublin eye emergency service 41 of 100 with a first unexplained attack had undiagnosed spondyloarthritis. Refer if there is back pain for over 3 months that began before 45, or joint pain, together with HLA-B27 or psoriasis (sensitivity 96%, specificity 97%). In an Italian group 60% had HLA-B27; spondyloarthritis was found in 50% of those with it and 15% without.', ['duet', 'italy', 'actaxial']),
+    F('Eye in bowel disease', '- Episcleritis: red, little pain, sight clear; follows the bowel.\n- Uveitis in Crohn disease: often both eyes, creeping, long; may come before the bowel. It does not follow it.\n- Scleritis: deep boring pain, emergency.\n- Repeated attacks: a TNF antibody. In 27 people with spondyloarthritis attacks per person fell from 1.8 to 0.4; with etanercept they did not fall.', ['ecco16', 'frantz']),
+    F('Children: loud and silent eyes', 'Enthesitis-related arthritis: arthritis plus enthesitis, or one of them with two of: sacroiliac or inflammatory back pain, HLA-B27, sudden painful uveitis, a boy over 6, a first-degree relative with such a disease. It is 15 to 20% of US juvenile arthritis; about 40% are HLA-B27 negative. Of those with limb disease only, 63% had spine or sacroiliac disease within 5 years. Their uveitis hurts. The uveitis of younger children with few joints does not: [[jia-uveitis]].', ['era']),
+    F('Undifferentiated and peripheral spondyloarthritis', 'ASAS rule: arthritis, enthesitis or dactylitis, plus one of psoriasis, bowel disease, recent infection, HLA-B27, uveitis, sacroiliitis on imaging; or plus two of the others (arthritis, enthesitis, dactylitis, past inflammatory back pain, family history). Sensitivity 78%, specificity 83%. A useful name while time shows the final one.', ['asas']),
+    F('SAPHO', 'Synovitis, acne, pustulosis, hyperostosis, osteitis. Middle age, more women. Painful swelling where collarbone, breastbone and first ribs meet (up to 96%), pus-filled blisters on palms and soles in about 80%. Bone scans can show a bull’s head on the upper chest. The skin may come later. NSAID, then bisphosphonate or TNF blocker, on small studies. The childhood relative is chronic nonbacterial osteomyelitis: [[bone-inflammation]].', ['sapho']),
+    F('Celiac and Whipple disease', '- Celiac: in 13 children with this arthritis 10 had few joints, mostly knees; 5 had no gut complaints. Test tissue transglutaminase IgA with total IgA while still eating gluten. Diet alone rarely settled the joints.\n- Whipple: a rare infection of middle-aged men with Tropheryma whipplei. In almost 3 of 4 joint attacks lead the gut by 6 to 7 years. "Seronegative arthritis" that fails every biologic, plus weight loss or fever: small bowel biopsy with PAS stain and PCR. Long antibiotics cure it.', ['celiac', 'whipple']),
+  ],
+  traps: [
+    'Antibiotic drops for a painful red eye with a small pupil.',
+    'Months of high-dose NSAID in a person with Crohn disease.',
+    'Etanercept for a patient whose main troubles are uveitis or the bowel.',
+    'Waiting for the back to improve because the colitis is in remission.',
+    'Calling heel pain in a 12-year-old boy Sever disease for a year without asking about stiffness, back and stool.',
+    'Testing for celiac disease after the family has already stopped gluten.',
+  ],
+};
+const gejQ: Question[] = [
+  Q('gut-eye-joint', 1, 'A 30-year-old woman with ulcerative colitis has six bloody stools a day. Her right knee and left ankle swelled this week. Hands and back are fine. What treats the joints best?', ['Naproxen 500 mg twice daily for 3 months', 'Methotrexate for life', 'Control of the colitis flare', 'Secukinumab'], 2, 'Few large joints that swell with the bowel are type 1: about 8 in 10 settle on their own as the flare is treated, without damage. A long NSAID course may irritate the bowel. An IL-17 blocker can worsen it. Methotrexate is for lasting arthritis.', ['orchard', 'ecco24']),
+  Q('gut-eye-joint', 2, 'A 41-year-old man with quiet Crohn disease wakes at 4 a.m. with buttock pain and is stiff for an hour. MRI shows sacroiliitis. Which statement is right?', ['The bowel is quiet, so the spine will follow', 'Vedolizumab will treat both', 'The spine runs its own course: adalimumab fits', 'Etanercept is the best choice'], 2, 'Axial disease is independent of the bowel. A TNF antibody treats both. Vedolizumab acts in the gut only and is not recommended for the spine. Etanercept does not help Crohn disease and may provoke bowel inflammation.', ['ecco16', 'ecco24']),
+  Q('gut-eye-joint', 3, 'A 23-year-old man has had an aching, red left eye since yesterday. Light hurts, sight is slightly blurred, the pupil is smaller than the right. There is no discharge. What is the best step?', ['Antibiotic drops and a review in 3 days', 'Slit lamp by an eye doctor today', 'Steroid drops by phone', 'Antihistamine drops'], 1, 'Ache, light pain and a small pupil without discharge is anterior uveitis until excluded. Antibiotic and allergy drops lose days in which the iris can stick to the lens. Steroid drops are the treatment, but only once a slit lamp has excluded herpes of the cornea.', ['eyewiki', 'uvstat']),
+  Q('gut-eye-joint', 4, 'The slit lamp shows 20 cells in the 1 by 1 mm beam. He is HLA-B27 positive and mentions 2 years of morning back stiffness. Which two statements fit?', ['Grade 2; refer to rheumatology', 'Grade 4; admit him for intravenous steroids', 'Grade 1; no more tests are needed', 'Trace; HLA-B27 explains everything'], 0, 'Sixteen to 25 cells is grade 2. Uveitis with long back pain that began before 45 and HLA-B27 meets the Dublin referral rule, and about 40% of such patients have undiagnosed spondyloarthritis. The gene alone is no diagnosis.', ['eyecpg', 'duet']),
+  Q('gut-eye-joint', 5, 'A 13-year-old boy with enthesitis-related arthritis has no bowel complaints. Calprotectin is 640 µg/g off ibuprofen for 2 weeks. What does it mean?', ['Normal for his age', 'Proof of Crohn disease', 'An effect of the arthritis itself', 'Possible silent bowel disease: endoscopy'], 3, 'In a study of 81 children with juvenile spondyloarthritis nearly all with raised calprotectin had no gut symptoms, and 13 of 19 had bowel inflammation on endoscopy. The value is far above normal but does not name the disease. The result also decides which biologic is safe.', ['jspa']),
+  Q('gut-eye-joint', 6, 'A 52-year-old man has had bouts of knee and wrist arthritis for 6 years, each about a week long. Methotrexate and two TNF blockers failed. He has now lost 18 lb (8 kg) and has diarrhea. Which test is most important?', ['Small bowel biopsy with PAS and PCR', 'HLA-B27', 'Repeat anti-CCP', 'Colon capsule for polyps'], 0, 'Short attacks for years in a middle-aged man, failing immune drugs, then weight loss and diarrhea: Whipple disease. Joints lead the gut by 6 to 7 years in most. It is an infection, so a third immune blocker could harm him. Antibodies and HLA-B27 would not help.', ['whipple']),
+  Q('gut-eye-joint', 7, 'A 47-year-old woman has a painful swelling where the left collarbone meets the breastbone and small pus-filled blisters on her palms. Cultures are sterile. Which diagnosis fits best?', ['Septic arthritis of the chest wall', 'Gout', 'SAPHO syndrome', 'Tietze syndrome after a cough'], 2, 'Anterior chest wall bone inflammation with palm and sole pustules is SAPHO; the chest wall is affected in up to 96%. A septic joint there needs exclusion, above all in people who inject drugs, but sterile cultures and the skin argue against it. Tietze syndrome has no pustules.', ['sapho']),
+];
+const gejCards = C('gut-eye-joint', [
+  ['Type 1 bowel arthritis', 'Under 5 joints, large, legs; comes with the bowel flare in about 8 of 10; settles in under 10 weeks'],
+  ['Type 2 bowel arthritis', '5 or more joints, hands, both sides; months to years, mostly apart from the bowel'],
+  ['The spine in bowel disease', 'Runs its own course. HLA-B27 in about 70%, not 94%'],
+  ['Biologics to avoid in bowel disease', 'Etanercept and IL-17 blockers (secukinumab, ixekizumab, bimekizumab)'],
+  ['Acute anterior uveitis: 4 clues', 'Ache, pain with light, ring of redness around the iris, small pupil; no discharge'],
+  ['Posterior synechia', 'Iris stuck to the lens: the pupil turns ragged. Pupil-widening drops prevent it'],
+  ['Slit-lamp cell grades', 'Per 1×1 mm: 1-5 trace, 6-15 1+, 16-25 2+, 26-50 3+, over 50 4+'],
+  ['DUET: refer when?', 'Uveitis with long back pain begun before 45, or joint pain, plus HLA-B27 or psoriasis'],
+  ['Enthesitis-related arthritis', 'Childhood spondyloarthritis: heels, knees, hips first; most have axial disease within 5 years'],
+  ['SAPHO', 'Synovitis, acne, pustulosis, hyperostosis, osteitis: collarbone area plus palm and sole pustules'],
+]);
+const gejCases: CaseFile[] = [
+  K('gut-eye-joint', 1, 'Pink eye, for the third time', 'Walk-in clinic, Jupiter. A 34-year-old elementary school teacher, single mother of one.', [
+    step('Her right eye has been red since last night. A colleague said "pink eye" and she wants drops so she can go to work. What do you ask first?', [['Vision right', '20/40', 'low'], ['Vision left', '20/20'], ['Discharge', 'none']], [
+      ['-Which children in her class have it?', 'Contact would matter for a sticky eye. Hers is dry and sees less.'],
+      ['+Does it ache, and does light hurt?', 'Right. She has worn sunglasses indoors since breakfast. Ache, light pain and blur are not pink eye.'],
+      ['-Does she have hay fever?', 'Allergy itches in both eyes.'],
+      ['-Does she need a sick note?', 'Later. The eye first.'],
+    ]),
+    step('The redness is deepest around the iris. The right pupil is smaller, and light in the left eye hurts the right. It happened twice in the last two years, once on the left. What do you do?', [['Right pupil', '2 mm', 'low'], ['Left pupil', '4 mm']], [
+      ['+Phone the eye clinic: seen today', 'Right. Three attacks in different eyes is the pattern of HLA-B27 uveitis.'],
+      ['-Tobramycin drops, review on Monday', 'By Monday the iris may be stuck.'],
+      ['-Prednisolone drops from your shelf, eye clinic in a month', 'Right drug, wrong order: no slit lamp, no pressure check.'],
+      ['-An eye patch', 'It treats nothing here.'],
+    ]),
+    step('Slit lamp: 30 cells in the beam, one adhesion at the 5 o’clock edge. She gets hourly steroid drops and a drop to widen the pupil. The eye doctor asks you to look for a cause. Which question pays most?', [['Cells', '30 per field (3+)', 'high'], ['Eye pressure', '14 mm Hg']], [
+      ['-Any recent cough?', 'Sarcoidosis and tuberculosis are possible; hers is a sudden attack in one eye at a time.'],
+      ['-Has she a cat?', 'Not the pattern of toxoplasmosis.'],
+      ['+Back pain for over 3 months that eases with movement?', 'Right. Since 29 she has slept badly after 4 a.m. and walks the hallway. Nobody has asked.'],
+      ['-Is she under stress?', 'Everyone is. It would not guide a test.'],
+    ]),
+    step('HLA-B27 is positive, CRP 11 mg/L. What next?', [['HLA-B27', 'positive', 'high'], ['CRP', '11 mg/L', 'high']], [
+      ['-Tell her the gene is the diagnosis', 'Most carriers never fall ill.'],
+      ['-Wait for a fourth attack before you trouble a rheumatologist with her', 'She already meets the Dublin rule: 40 of 100 such patients have the disease.'],
+      ['-Whole-body CT', 'It radiates and misses early edema.'],
+      ['+Rheumatology and sacroiliac MRI', 'Right. MRI shows active sacroiliitis. Five years of nights now have a name.'],
+    ]),
+    step('She has a fourth attack within the year in spite of two NSAIDs. Her bowels are fine. Which drug covers back and eye?', [['Attacks in 12 months', '2', 'high'], ['Back pain at night', '7 of 10', 'high']], [
+      ['-Etanercept 50 mg weekly', 'It would help the back, but it does not lower the number of uveitis attacks.'],
+      ['+Adalimumab 40 mg every 2 weeks', 'Right. TNF antibodies help the spine and cut uveitis attacks. Check tuberculosis and hepatitis B first, and ask about pregnancy plans.'],
+      ['-Methotrexate', 'It does nothing for the spine.'],
+      ['-Steroid drops every day for good', 'They raise eye pressure and cause cataract.'],
+    ]),
+  ], 'Ache, light, small pupil: today. Then ask about the back. An eye doctor and a rheumatologist share this patient.', ['duet', 'eyecpg', 'frantz', 'eular']),
+  K('gut-eye-joint', 2, 'Heel pain and a shrinking boy', 'Family medicine clinic, Belle Glade. A 13-year-old boy who plays soccer, with his grandmother.', [
+    step('Both heels have hurt for 6 months. A clinic called it Sever disease. Rest did not help. Mornings are worst. Which sign takes you away from overuse?', [['Morning stiffness', '40 minutes', 'high'], ['Heels', 'tender at the Achilles insertion', 'high']], [
+      ['-Pain after soccer', 'That is how overuse behaves.'],
+      ['-Both heels', 'Sever disease often takes both.'],
+      ['-His age', 'Thirteen fits either.'],
+      ['+Worst after rest, better once he moves', 'Right. Inflammation stiffens overnight. Overuse hurts after the game.'],
+    ]),
+    step('You also find a small right knee effusion and a tender kneecap insertion. What else belongs in this examination?', [['Weight', 'down 4 kg in 6 months', 'low'], ['Height', '40th to 22nd percentile', 'low']], [
+      ['-A hearing test', 'It adds nothing here.'],
+      ['+Hips, back, mouth, and a look at the anal skin', 'Right. Ask first, explain, and have the grandmother stay if he wants. There is a skin tag and a small fissure he was ashamed to mention.'],
+      ['-Only the feet, since he came for the heels', 'The growth chart says the problem is bigger.'],
+      ['-Blood pressure on both legs', 'Not a vascular story.'],
+    ]),
+    step('He has had loose stools "for a while". Which tests now?', [['Hemoglobin', '10.8 g/dL', 'low'], ['CRP', '34 mg/L', 'high'], ['Albumin', '3.2 g/dL', 'low']], [
+      ['+Calprotectin, celiac test, sacroiliac MRI', 'Right. Bowel, celiac disease and spine in one round. Keep gluten in the diet until the celiac test is drawn.'],
+      ['-Heel films and new shoe inserts', 'They would explain neither the blood nor the weight.'],
+      ['-HLA-B27 only', 'Forty of 100 such children are negative.'],
+      ['-A gluten-free diet for 3 months to see whether it helps', 'It would hide celiac disease and delay the rest.'],
+    ]),
+    step('Calprotectin is 1,450 µg/g. Endoscopy shows Crohn disease of the ileum. The MRI shows early sacroiliitis. Which drug serves gut, heel and spine?', [['Calprotectin', '1,450 µg/g', 'high'], ['Sacroiliac MRI', 'edema both sides', 'high']], [
+      ['-Ibuprofen three times a day', 'It can stir up the bowel and does not treat Crohn disease.'],
+      ['-Secukinumab', 'Good for heels and spine, but IL-17 blockers can worsen Crohn disease.'],
+      ['+A TNF antibody: adalimumab or infliximab', 'Right. One drug for all three places. Check tuberculosis, hepatitis B and vaccines first.'],
+      ['-Etanercept', 'Labeled for juvenile arthritis, but it does not treat Crohn disease.'],
+    ]),
+    step('A year later he has grown 9 cm and plays again. In spring his left eye turns red and hurts. The grandmother asks whether to wait for the visit next week.', [['Height', '31st percentile'], ['Calprotectin', '70 µg/g']], [
+      ['-Yes, his bowel is quiet, so the eye must be harmless', 'Uveitis does not follow the bowel.'],
+      ['+No: eye doctor today', 'Right. In his disease a painful red eye is uveitis until a slit lamp says no.'],
+      ['-Antibiotic drops from the pharmacy', 'They do not treat it and lose time.'],
+      ['-Skip the next adalimumab dose', 'A missed dose makes uveitis more likely.'],
+    ]),
+  ], 'Heels that are worst in the morning and a falling growth curve lead to the bowel. Choose the drug that treats every place at once.', ['jspa', 'era', 'ecco24', 'eular']),
+];
+
+export const DOMAIN: Domain = {
+  sources,
+  topics: [psa, rea, gej],
+  questions: [...psaQ, ...reaQ, ...gejQ],
+  flashcards: [...psaCards, ...reaCards, ...gejCards],
+  cases: [...psaCases, ...reaCases, ...gejCases],
+  notConfirmed: [
+    'GRAPPA 2021 table: read as plain text, so whether a drug class is a strong or a conditional choice was taken from the order of the groups.',
+    'The place of the TNF blocker ahead of methotrexate in the ACR and National Psoriasis Foundation guideline of 2018 was not opened again.',
+    'Psoriatic arthritis doses come from a state payer copy of the FDA labels (August 2026), not from each label.',
+    'Tildrakizumab in psoriatic arthritis: dose and results from a news summary of the October 2026 label.',
+    'Trial results of TICOPA, SEAM-PsA, EXCEED, SPIRIT-H2H, DISCOVER-2, APEX, BE OPTIMAL, SELECT-PsA 1 and JUNIPERA were read in the abstracts.',
+    'Reactive arthritis: the course (3 to 5 months, 15 to 30% lasting, 25 to 50% returning) comes from a review; cohorts differ widely and long follow-up after chlamydia is lacking.',
+    'The rise of fecal calprotectin with NSAIDs and the two-week pause before a repeat test are common practice, not checked at a trial.',
+    'General teaching without a source opened for this chapter: the signs of a flexor sheath infection (sausage-digit), angle closure and herpes of the cornea (red-eye-spa), testing for dengue before NSAIDs (viral-or-not), and which drugs to stop before pregnancy (psa-domains).',
+    'That antibiotics can prolong Salmonella shedding in a healthy child was not checked again at its source.',
+  ],
+};
