@@ -12,12 +12,11 @@ const Practice = lazy(() => import('@/pages/Practice'));
 const Flashcards = lazy(() => import('@/pages/Flashcards'));
 const Formulas = lazy(() => import('@/pages/Formulas'));
 const Sources = lazy(() => import('@/pages/Sources'));
-const Years = lazy(() => import('@/pages/Years'));
 const NotePage = lazy(() => import('@/pages/NotePage'));
 const NotFound = lazy(() => import('@/pages/NotFound'));
 
 const OLD: [string, string][] = [
-  ['/diabetes', '/learn/dm-types'], ['/hypertension', '/learn/bp-stage'], ['/heart-failure', '/learn/hf-types'], ['/asthma', '/learn/asthma-control'], ['/copd', '/learn/copd-groups'], ['/mood', '/learn/depression-diagnosis'],
+  ['/ra', '/learn/ra-diagnosis'], ['/sle', '/learn/lupus-diagnosis'], ['/vasculitis', '/learn/vessel-map'], ['/gout', '/learn/gout-attack'], ['/pseudogout', '/learn/cppd'], ['/as', '/learn/axspa-diagnosis'],
   ['/assessment', '/practice'], ['/glossary', '/flashcards'], ['/settings', '/sources'],
 ];
 
@@ -31,7 +30,6 @@ export default function App() {
             <Route path="/learn" element={<Learn />} />
             {NOTES.map((n) => <Route key={n.id} path={`/learn/${n.id}`} element={<NotePage id={n.id} />} />)}
             <Route path="/learn/:id" element={<LearnTopic />} />
-            <Route path="/years" element={<Years />} />
             <Route path="/cases" element={<Cases />} />
             <Route path="/cases/:id" element={<CasePage />} />
             <Route path="/practice" element={<Practice />} />

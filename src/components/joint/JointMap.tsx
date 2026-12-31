@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 import { AXIAL, ENTHESES, FIG_H, FIG_W, JOINTS, JOINT, next, type JointDef, type Mark, type Marks } from '@/lib/joints';
 import { cn } from '@/lib/utils';
 
