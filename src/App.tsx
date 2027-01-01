@@ -10,6 +10,7 @@ const Cases = lazy(() => import('@/pages/Cases'));
 const CasePage = lazy(() => import('@/pages/CasePage'));
 const Practice = lazy(() => import('@/pages/Practice'));
 const Flashcards = lazy(() => import('@/pages/Flashcards'));
+const Clinic = lazy(() => import('@/pages/Clinic'));
 const Formulas = lazy(() => import('@/pages/Formulas'));
 const Sources = lazy(() => import('@/pages/Sources'));
 const NotePage = lazy(() => import('@/pages/NotePage'));
@@ -30,6 +31,7 @@ export default function App() {
             <Route path="/learn" element={<Learn />} />
             {NOTES.map((n) => <Route key={n.id} path={`/learn/${n.id}`} element={<NotePage id={n.id} />} />)}
             <Route path="/learn/:id" element={<LearnTopic />} />
+            <Route path="/clinic" element={<Clinic />} />
             <Route path="/cases" element={<Cases />} />
             <Route path="/cases/:id" element={<CasePage />} />
             <Route path="/practice" element={<Practice />} />

@@ -12,6 +12,9 @@ interface ProgressState {
   used: Record<string, boolean>;
   /** flashcard id → known */
   known: Record<string, boolean>;
+  /** clinic: disease id → patients seen and named right */
+  clinic: Record<string, [number, number]>;
+  sawPatient: (dx: string, ok: boolean) => void;
   dark: boolean;
   /** skin tone of the drawings, 0 (very light) to 5 (very dark) */
   tone: number;
@@ -25,7 +28,7 @@ interface ProgressState {
   reset: () => void;
 }
 
-const empty = { answers: {}, cases: {}, visited: {}, used: {}, known: {} };
+const empty = { answers: {}, cases: {}, visited: {}, used: {}, known: {}, clinic: {} };
 
 export const useProgress = create<ProgressState>()(
   persist(
@@ -39,6 +42,7 @@ export const useProgress = create<ProgressState>()(
       visit: (id) => set((s) => (s.visited[id] ? s : { visited: { ...s.visited, [id]: true } })),
       use: (id) => set((s) => (s.used[id] ? s : { used: { ...s.used, [id]: true } })),
       setKnown: (id, v) => set((s) => ({ known: { ...s.known, [id]: v } })),
+      sawPatient: (dx, ok) => set((s) => { const [n, k] = s.clinic?.[dx] ?? [0, 0]; return { clinic: { ...s.clinic, [dx]: [n + 1, k + (ok ? 1 : 0)] } }; }),
       toggleDark: () => set((s) => ({ dark: !s.dark })),
       reset: () => set({ ...empty }),
     }),

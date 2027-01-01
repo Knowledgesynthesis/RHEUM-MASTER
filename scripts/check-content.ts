@@ -8,6 +8,8 @@ import { CASES } from '@/content/cases';
 import { FLASHCARDS } from '@/content/flashcards';
 
 import * as M from '@/lib/clinical';
+import { ACTIONS, DISEASES } from '@/clinic/data';
+import { chances, patient, play } from '@/clinic/engine';
 import { ELSEWHERE, NOTES } from '@/content/notes';
 
 const errs: string[] = [];
@@ -96,6 +98,17 @@ for (const [name, got, want, tol] of M.SELF_TESTS) near(name, got, want, tol);
 if (M.SELF_TESTS.length < 15) fail('fewer than 15 clinical math self-tests');
 
 for (const k of Object.keys(ELSEWHERE)) if (!topicIds.has(k)) fail(`ELSEWHERE: unknown topic ${k}`);
+// The clinic: every chance table adds up, every key exists, and a careful player names most patients with few questions
+let hit = 0, all = 0, asked = 0;
+for (const d of DISEASES) {
+  if (!topicIds.has(d.topic)) fail(`clinic ${d.id}: unknown topic ${d.topic}`);
+  for (const k of Object.keys(d.p)) { const a = ACTIONS.find((x) => x.id === k); if (!a) fail(`clinic ${d.id}: unknown action ${k}`); else for (const o of Object.keys(d.p[k])) if (!a.out.some((x) => x.id === o)) fail(`clinic ${d.id}: unknown answer ${k} ${o}`); if (Object.values(d.p[k]).reduce((s, v) => s + v, 0) > 1.0001) fail(`clinic ${d.id}: ${k} adds to more than 1`); }
+  for (const a of ACTIONS) { const t = chances(d, a).reduce((s, v) => s + v, 0); if (!(Math.abs(t - 1) < 1e-6)) fail(`clinic ${d.id}: ${a.id} adds to ${t}`); }
+  let ok = 0; for (let s = 1; s <= 25; s++) { const g = play(patient(s * 131, 'any', d.id)); if (g.right) ok++; asked += g.n; } hit += ok; all += 25; if (ok < 15) fail(`clinic ${d.id}: a careful player finds only ${ok} of 25`);
+}
+if (hit / all < 0.85) fail(`clinic: a careful player finds only ${Math.round((100 * hit) / all)}%`);
+console.log(`Clinic: a careful player names ${Math.round((100 * hit) / all)}% with ${(asked / all).toFixed(1)} questions.`);
+
 if (errs.length) {
   console.error(`Content check failed (${errs.length}):\n- ${errs.join('\n- ')}`);
   process.exit(1);
