@@ -9,7 +9,7 @@ import { JointMap, JointKey, cycle } from '@/components/joint/JointMap';
 import { HandFilm } from '@/components/joint/HandFilm';
 import { finger, one, toe, both } from '@/lib/joints';
 import { useClock } from '@/lib/useClock';
-import { cn } from '@/lib/utils';
+import { cn, ink } from '@/lib/utils';
 import { Frame, Stat } from './Frame';
 import {
   DOMS, DOM_NAME, EYE, FAM, FAMS, FEAT, FEATS, GERMS, GUT, PAT, PATS, VDX, VTEST, asasPeripheral, caspar, cellGrade, dots, exposureCase, eyeCase, famCase, fits, gradeWord, gutCase, mda, patCase, patFilm, patMarks, people, rankDrugs, stateAt, tally, viralCase,
@@ -218,7 +218,7 @@ function MdaCheck() {
       <Presets items={MPRE} onPick={setM} label="Visit:" />
       <svg viewBox="0 0 360 74" className="h-auto w-full" role="img" aria-label={`${x.n} of 7 met`}>
         <title>{`${x.n} of 7 limits met`}</title>
-        {ITEM.map((t, i) => <g key={t}><circle cx={28 + i * 50.6} cy={24} r={17} fill={x.ok[i] ? hsl(150, 60, 42) : 'none'} stroke={x.ok[i] ? hsl(150, 60, 30) : hsl(352)} strokeWidth={2.5} strokeDasharray={x.ok[i] ? undefined : '4 3'} /><text x={28 + i * 50.6} y={28} textAnchor="middle" fontSize={12} fontWeight={700} fill={x.ok[i] ? 'hsl(0 0% 100%)' : 'currentColor'}>{vals[i]}</text><text x={28 + i * 50.6} y={55} textAnchor="middle" fontSize={10} fill="currentColor">{['tender', 'swollen', 'insert.', 'skin', 'pain', 'global', 'HAQ'][i]}</text><text x={28 + i * 50.6} y={68} textAnchor="middle" fontSize={10} fill="currentColor" opacity={0.7}>{['≤1', '≤1', '≤1', '≤3%', '≤15', '≤20', '≤0.5'][i]}</text></g>)}
+        {ITEM.map((t, i) => <g key={t}><circle cx={28 + i * 50.6} cy={24} r={17} fill={x.ok[i] ? hsl(150, 60, 42) : 'none'} stroke={x.ok[i] ? hsl(150, 60, 30) : hsl(352)} strokeWidth={2.5} strokeDasharray={x.ok[i] ? undefined : '4 3'} /><text x={28 + i * 50.6} y={28} textAnchor="middle" fontSize={12} fontWeight={700} fill={x.ok[i] ? ink(150, 60, 42) : 'currentColor'}>{vals[i]}</text><text x={28 + i * 50.6} y={55} textAnchor="middle" fontSize={10} fill="currentColor">{['tender', 'swollen', 'insert.', 'skin', 'pain', 'global', 'HAQ'][i]}</text><text x={28 + i * 50.6} y={68} textAnchor="middle" fontSize={10} fill="currentColor" opacity={0.7}>{['≤1', '≤1', '≤1', '≤3%', '≤15', '≤20', '≤0.5'][i]}</text></g>)}
       </svg>
       <div className="mt-3 grid gap-4 md:grid-cols-2">
         <div className="min-w-0"><JointMap marks={m.marks} entheses onPick={tap} title="Tap tender and swollen joints and tender insertions" /><JointKey /></div>

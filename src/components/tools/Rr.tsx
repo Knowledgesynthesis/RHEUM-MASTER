@@ -12,7 +12,7 @@ import { HandFilm } from '@/components/joint/HandFilm';
 import { pathOf } from '@/lib/plot';
 import { blob, rng } from '@/lib/skin';
 import { useClock } from '@/lib/useClock';
-import { cn } from '@/lib/utils';
+import { cn, ink } from '@/lib/utils';
 import { Frame, Stat } from './Frame';
 import * as L from '@/lib/clinical/rr';
 
@@ -171,7 +171,7 @@ function Ig4Weigh() {
         <title>{`${r.sum} points of 20 needed`}</title>
         {gate(24, p.entry, 'typical organ')}{gate(134, !p.excl.length, 'no exclusion')}{gate(244, r.sum >= L.IG4_CUT, `${r.sum} of 20 points`)}
         <rect x={14} y={58} width={332} height={24} rx={5} className="fill-muted" />
-        {L.IG4.map((d) => { const v = p[d.id]; if (!v) return null; const s = at; at += v; return <g key={d.id}><rect x={X(s) + 0.5} y={58} width={Math.max(1, X(s + v) - X(s) - 1)} height={24} rx={3} fill={hsl(d.hue, 60, 46)} opacity={r.out === 'entry' || r.out === 'excluded' ? 0.35 : 1} />{X(s + v) - X(s) > 24 && <text x={X(s) + 12} y={74} fontSize={11} textAnchor="middle" fontWeight={700} fill="hsl(0 0% 100%)">{v}</text>}</g>; })}
+        {L.IG4.map((d) => { const v = p[d.id]; if (!v) return null; const s = at; at += v; return <g key={d.id}><rect x={X(s) + 0.5} y={58} width={Math.max(1, X(s + v) - X(s) - 1)} height={24} rx={3} fill={hsl(d.hue, 60, 46)} opacity={r.out === 'entry' || r.out === 'excluded' ? 0.35 : 1} />{X(s + v) - X(s) > 24 && <text x={X(s) + 12} y={74} fontSize={11} textAnchor="middle" fontWeight={700} fill={r.out === 'entry' || r.out === 'excluded' ? 'currentColor' : ink(d.hue, 60, 46)}>{v}</text>}</g>; })}
         <path d={`M${X(20)},50V90`} stroke="currentColor" strokeWidth={2.2} /><text x={X(20)} y={104} fontSize={11} textAnchor="middle" fill="currentColor">20</text><text x={14} y={104} fontSize={10} className="text-muted-foreground" fill="currentColor">0</text>
       </svg>
       <div className="grid gap-4 md:grid-cols-2">
@@ -242,7 +242,7 @@ function MimicQuiz() {
   return (
     <Frame id="mimic-quiz" title="Three clues, one disease" sub="Answer early for more points: 3 with one clue, 2 with two, 1 with three. Fourteen diseases, new clues each time." src={['rr-iron', 'rr-leuk', 'rr-hoa', 'rr-rp', 'rr-vexas2', 'rr-scurvy', 'rr-wfh', 'rr-sickle', 'rr-alamy', 'rr-mrh']}>
       <div className="grid gap-2 sm:grid-cols-3" aria-live="polite">
-        {c.clues.map((x, i) => <div key={x} className={cn('flex min-h-[5.5rem] flex-col justify-between rounded-xl border p-3 text-sm', i < n || g ? 'bg-card' : 'border-dashed bg-muted/50')}><span className="text-xs text-muted-foreground">Clue {i + 1}</span>{i < n || g ? <span className="font-medium">{x}</span> : <span className="text-2xl font-bold text-muted-foreground/50" aria-label="hidden">?</span>}</div>)}
+        {c.clues.map((x, i) => <div key={x} className={cn('flex min-h-[5.5rem] flex-col justify-between rounded-xl border p-3 text-sm', i < n || g ? 'bg-card' : 'border-dashed bg-muted/50')}><span className="text-xs text-muted-foreground">Clue {i + 1}</span>{i < n || g ? <span className="font-medium">{x}</span> : <span className="text-2xl font-bold text-muted-foreground" aria-label="hidden">?</span>}</div>)}
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-2"><Button variant="soft" disabled={n >= 3 || !!g} onClick={() => setN((v) => Math.min(3, v + 1))}>Show another clue</Button><span className="text-sm text-muted-foreground">{g ? `${pts} of ${max} points` : `Worth ${4 - n} now. ${pts} of ${max} points so far.`}</span></div>
       <div className="mt-3 flex flex-wrap gap-1.5">{c.options.map((o) => <Chip key={o.id} on={g === o.id} disabled={!!g} tone={g ? (o.id === c.m.id ? 'right' : o.id === g ? 'wrong' : undefined) : undefined} onClick={() => say(o.id)}>{o.name}</Chip>)}</div>
@@ -391,7 +391,7 @@ function FirstHour() {
             <circle cx={70} cy={72} r={54} fill="none" className="stroke-muted" strokeWidth={14} />
             {e.steps.slice(0, m).map((s, i) => <path key={s.l} d={arc(i ? e.steps[i - 1].min + 0.6 : 0, s.min, 54)} fill="none" stroke={hsl([150, 185, 215, 262, 320][i % 5], 60, 46)} strokeWidth={14} />)}
             <text x={70} y={70} fontSize={22} fontWeight={700} textAnchor="middle" fill="currentColor">{t}</text><text x={70} y={86} fontSize={10.5} textAnchor="middle" className="text-muted-foreground" fill="currentColor">minutes</text>
-            {e.steps.map((s, i) => <g key={s.l} opacity={i < m ? 1 : 0.35}><circle cx={156} cy={18 + i * 27} r={9} fill={i < m ? hsl([150, 185, 215, 262, 320][i % 5], 60, 46) : 'none'} stroke="currentColor" strokeOpacity={0.5} /><text x={156} y={22 + i * 27} fontSize={11} fontWeight={700} textAnchor="middle" fill={i < m ? 'hsl(0 0% 100%)' : 'currentColor'}>{i + 1}</text><text x={172} y={22 + i * 27} fontSize={11} fill="currentColor">{i < m ? `by minute ${s.min}` : 'open'}</text></g>)}
+            {e.steps.map((s, i) => <g key={s.l} opacity={i < m ? 1 : 0.75}><circle cx={156} cy={18 + i * 27} r={9} fill={i < m ? hsl([150, 185, 215, 262, 320][i % 5], 60, 46) : 'none'} stroke="currentColor" strokeOpacity={0.5} /><text x={156} y={22 + i * 27} fontSize={11} fontWeight={700} textAnchor="middle" fill={i < m ? ink([150, 185, 215, 262, 320][i % 5], 60, 46) : 'currentColor'}>{i + 1}</text><text x={172} y={22 + i * 27} fontSize={11} fill="currentColor">{i < m ? `by minute ${s.min}` : 'open'}</text></g>)}
           </svg>
           <Verdict tone="stop" title="Never">{e.never}</Verdict>
         </div>
@@ -465,7 +465,7 @@ function FeverSuppressed() {
             <rect x={60} y={20} width={18} height={134} rx={9} className="fill-muted" stroke="currentColor" strokeOpacity={0.4} /><rect x={63.5} y={Y(p.f)} width={11} height={Math.max(1, 154 - Y(p.f))} fill={hsl(0, 72, 50)} /><circle cx={69} cy={158} r={13} fill={hsl(0, 72, 50)} />
             <text x={100} y={170} fontSize={10} textAnchor="middle" fill="currentColor">{hid > 0.05 ? 'hidden' : ''}</text>
             <text x={134} y={18} fontSize={11} fill="currentColor">Signal hidden by drugs</text><rect x={134} y={24} width={214} height={11} rx={4} className="fill-muted" /><rect x={134} y={24} width={Math.max(0.5, 214 * hid)} height={11} rx={4} fill={hsl(262, 55, 55)} /><text x={348} y={18} fontSize={11} textAnchor="end" fill="currentColor">{hid < 0.1 ? 'little' : hid < 0.5 ? 'part' : 'most'}</text>
-            {rows.map((k, i) => { const on = r.place === k; return <g key={k} opacity={on ? 1 : 0.35}><rect x={134} y={50 + i * 40} width={214} height={33} rx={8} fill={hsl(L.PLACE[k].hue, 65, 48)} opacity={on ? 1 : 0.3} /><text x={146} y={71 + i * 40} fontSize={12} fontWeight={on ? 700 : 400} fill={on ? 'hsl(0 0% 100%)' : 'currentColor'}>{L.PLACE[k].l}</text></g>; })}
+            {rows.map((k, i) => { const on = r.place === k; return <g key={k} opacity={on ? 1 : 0.8}><rect x={134} y={50 + i * 40} width={214} height={33} rx={8} fill={hsl(L.PLACE[k].hue, 65, 48)} opacity={on ? 1 : 0.3} /><text x={146} y={71 + i * 40} fontSize={12} fontWeight={on ? 700 : 400} fill={on ? ink(L.PLACE[k].hue, 65, 48) : 'currentColor'}>{L.PLACE[k].l}</text></g>; })}
           </svg>
           <Verdict tone={r.place === 'er' ? 'stop' : r.place === 'day' ? 'warn' : 'ok'} title={L.PLACE[r.place].l}>{r.rule}{r.place === 'home' ? ' Call at once for: 100.4 °F, a fast pulse, breathlessness, belly pain, one hot joint, confusion.' : ''}</Verdict>
           {p.drugs.length > 0 && <ul className="mt-3 space-y-1.5 text-sm">{L.DRUG.filter((d) => p.drugs.includes(d.v)).map((d) => <li key={d.v} className="rounded-lg bg-muted/60 px-2.5 py-1.5"><b>{d.l}.</b> Think of: {d.germs}. {d.hold}</li>)}</ul>}

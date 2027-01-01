@@ -10,7 +10,7 @@ import { Crowd } from '@/components/care/Crowd';
 import { YearRing } from '@/components/care/YearRing';
 import { pathOf } from '@/lib/plot';
 import { useClock } from '@/lib/useClock';
-import { cn } from '@/lib/utils';
+import { cn, ink, wordTone } from '@/lib/utils';
 import { Frame, Stat } from './Frame';
 import {
   CHECKS, CLS, HDRUG, INFECT, JAKDRUG, KIDNEY, LANES, LUPFLARE, METHODS, MOLS, PAT, PREG, RATIO, REGIMENS, SDRUGS, STAGES, STEROIDS, SURG, TESTS_LIST, VD, WEEKS,
@@ -158,7 +158,7 @@ function KidneyTool() {
             <path d={`M${X(v)},10V194`} stroke="currentColor" strokeWidth={2.5} /><text x={Math.min(330, Math.max(125, X(v)))} y={9} fontSize={11} fontWeight={700} textAnchor="middle" fill="currentColor">{`${r0(v)}`}</text>
             {[0, 30, 60, 90, 120].map((t) => <text key={t} x={X(t)} y={207} fontSize={10} textAnchor="middle" fill="currentColor" opacity={0.7}>{t}</text>)}
           </svg>
-          <ul className="mt-2 space-y-1 text-sm" aria-live="polite">{KIDNEY.map((d) => { const z = zoneOf(d, v); return <li key={d.id}><b style={{ color: hsl(SIG[z[1]].h, 65, 42) }}>{SIG[z[1]].m}</b> <b>{d.name}:</b> {z[2]}</li>; })}</ul>
+          <ul className="mt-2 space-y-1 text-sm" aria-live="polite">{KIDNEY.map((d) => { const z = zoneOf(d, v); return <li key={d.id}><b style={{ color: wordTone(hsl(SIG[z[1]].h, 65, 42)) }}>{SIG[z[1]].m}</b> <b>{d.name}:</b> {z[2]}</li>; })}</ul>
         </div>
       </div>
       <Small>The NSAID limits are common practice, not from a label. An acute fall counts more than a stable low number: with vomiting or diarrhea methotrexate waits.</Small>
@@ -320,7 +320,7 @@ function NameTool() {
   return (
     <Frame id="name-decoder" title="Read the name" sub="The ending tells what it is. Real drugs, and now and then an invented name built by the new rules." src={['dr-names', 'dr-ada', 'dr-knife']}>
       <div className="grid gap-4 md:grid-cols-2">
-        <div className="min-w-0 rounded-xl bg-muted/50 p-4 text-center"><div className="break-words text-2xl font-bold sm:text-3xl" aria-live="polite">{q.guess ? d.cut.map((c, i) => <span key={`${c}-${i}`} style={{ color: hsl(hue[i], 60, 52) }}>{c}</span>) : d.name}</div>
+        <div className="min-w-0 rounded-xl bg-muted/50 p-4 text-center"><div className="break-words text-2xl font-bold sm:text-3xl" aria-live="polite">{q.guess ? d.cut.map((c, i) => <span key={`${c}-${i}`} style={{ color: wordTone(hsl(hue[i], 60, 52)) }}>{c}</span>) : d.name}</div>
           {q.guess ? <Molecule d={d} /> : <p className="mt-6 text-sm text-muted-foreground">Look at the last letters first.</p>}</div>
         <div className="min-w-0 space-y-3">
           <Guess q={q} ask="What kind of drug is it?" right={d.mol} options={MOLS.map((x) => ({ v: x.v, l: x.l }))} />
@@ -386,7 +386,7 @@ function LaneTool() {
           <g key={x.id} {...press(() => setPick(x.id))} aria-label={`${x.name}: ${r0(w * 100)} percent flows`} aria-pressed={pick === x.id}>
             <rect x={cx - 23} y={2} width={46} height={244} rx={8} fill={pick === x.id ? 'hsl(var(--primary) / 0.12)' : 'transparent'} /><text x={cx} y={14} fontSize={9.5} fontWeight={700} textAnchor="middle" fill="currentColor">{two[0]}</text>{two[1] && <text x={cx} y={25} fontSize={9.5} fontWeight={700} textAnchor="middle" fill="currentColor">{two[1]}</text>}
             <circle cx={cx} cy={38} r={7} fill={hsl(38, 85, 55)} /><path d={`M${cx - 7},50V96M${cx + 7},50V96`} stroke="currentColor" strokeWidth={4} strokeOpacity={0.6} />
-            {x.pair ? x.pair.map((j, k) => { const b = blocked(g.f[j], dose); return <g key={`${j}-${k}`}><rect x={cx - 21 + k * 22} y={98} width={20} height={34} rx={5} fill={hsl(JHUE[j])} opacity={1 - b * 0.8} /><text x={cx - 11 + k * 22} y={119} fontSize={10.5} fontWeight={700} textAnchor="middle" fill="currentColor">{j === 'TYK2' ? 'T2' : `J${j.slice(3)}`}</text>{b > 0.5 && <path d={`M${cx - 20 + k * 22},130l18,-30`} stroke={hsl(352)} strokeWidth={2.5} />}</g>; }) : <text x={cx} y={118} fontSize={9.5} textAnchor="middle" fill="currentColor">no JAK</text>}
+            {x.pair ? x.pair.map((j, k) => { const b = blocked(g.f[j], dose); return <g key={`${j}-${k}`}><rect x={cx - 21 + k * 22} y={98} width={20} height={34} rx={5} fill={hsl(JHUE[j])} opacity={1 - b * 0.8} /><text x={cx - 11 + k * 22} y={119} fontSize={10.5} fontWeight={700} textAnchor="middle" fill={b < 0.35 ? ink(JHUE[j], 65, 50) : 'currentColor'}>{j === 'TYK2' ? 'T2' : `J${j.slice(3)}`}</text>{b > 0.5 && <path d={`M${cx - 20 + k * 22},130l18,-30`} stroke={hsl(352)} strokeWidth={2.5} />}</g>; }) : <text x={cx} y={118} fontSize={9.5} textAnchor="middle" fill="currentColor">no JAK</text>}
             <path d={`M${cx},136V196`} stroke={hsl(w > 0.6 ? 150 : w > 0.3 ? 38 : 352)} strokeWidth={Math.max(1, w * 16)} opacity={0.75} /><text x={cx} y={226} fontSize={11.5} fontWeight={700} textAnchor="middle" fill="currentColor">{`${r0(w * 100)}%`}</text>
           </g>); })}
       </svg>
@@ -449,7 +449,7 @@ function HbvTool() {
         <div className="min-w-0">
           <svg viewBox="0 0 320 150" className="h-auto w-full" role="img" aria-label={`HBsAg ${x.s ? 'positive' : 'negative'}, anti-HBc ${x.c ? 'positive' : 'negative'}, anti-HBs ${x.a ? 'positive' : 'negative'}`}>
             <title>{`HBsAg ${x.s ? 'positive' : 'negative'}, anti-HBc ${x.c ? 'positive' : 'negative'}, anti-HBs ${x.a ? 'positive' : 'negative'}`}</title>
-            {([['HBsAg', 'virus here now', x.s, 352], ['anti-HBc', 'contact ever', x.c, 38], ['anti-HBs', 'protection', x.a, 150]] as [string, string, boolean, number][]).map(([n, m, on, h], i) => { const cx = 55 + i * 105; return <g key={n}><text x={cx} y={14} fontSize={12} fontWeight={700} textAnchor="middle" fill="currentColor">{n}</text><path d={`M${cx - 16},24V94a16,16 0 0 0 32,0V24z`} fill="hsl(var(--muted))" stroke="currentColor" strokeOpacity={0.45} /><path d={`M${cx - 14},50V94a14,14 0 0 0 28,0V50z`} fill={hsl(h, on ? 75 : 10, on ? 52 : 70)} opacity={on ? 0.9 : 0.35} /><text x={cx} y={86} fontSize={20} fontWeight={700} textAnchor="middle" fill="currentColor">{on ? '+' : '−'}</text><text x={cx} y={128} fontSize={11} textAnchor="middle" fill="currentColor">{on ? 'positive' : 'negative'}</text><text x={cx} y={143} fontSize={10} textAnchor="middle" fill="currentColor" opacity={0.7}>{m}</text></g>; })}
+            {([['HBsAg', 'virus here now', x.s, 352], ['anti-HBc', 'contact ever', x.c, 38], ['anti-HBs', 'protection', x.a, 150]] as [string, string, boolean, number][]).map(([n, m, on, h], i) => { const cx = 55 + i * 105; return <g key={n}><text x={cx} y={14} fontSize={12} fontWeight={700} textAnchor="middle" fill="currentColor">{n}</text><path d={`M${cx - 16},24V94a16,16 0 0 0 32,0V24z`} fill="hsl(var(--muted))" stroke="currentColor" strokeOpacity={0.45} /><path d={`M${cx - 14},50V94a14,14 0 0 0 28,0V50z`} fill={hsl(h, on ? 75 : 10, on ? 52 : 70)} opacity={on ? 1 : 0.35} /><text x={cx} y={86} fontSize={20} fontWeight={700} textAnchor="middle" fill={on ? ink(h, 75, 52) : 'currentColor'}>{on ? '+' : '−'}</text><text x={cx} y={128} fontSize={11} textAnchor="middle" fill="currentColor">{on ? 'positive' : 'negative'}</text><text x={cx} y={143} fontSize={10} textAnchor="middle" fill="currentColor" opacity={0.7}>{m}</text></g>; })}
           </svg>
           <div className="rounded-xl bg-muted/60 p-3 text-center text-sm">Planned: <b>{d.l}</b></div>
           {show && <div className="mt-2 overflow-x-auto"><table className="w-full text-xs"><thead><tr className="text-muted-foreground"><th className="py-1 text-left font-normal">Drug</th><th className="font-normal">HBsAg +</th><th className="font-normal">only core +</th></tr></thead><tbody>{HDRUG.map((y) => <tr key={y.v} className={cn('border-t', y.v === drug && 'font-bold')}><td className="py-1">{y.l}</td>{(['inf', 'past'] as const).map((k) => <td key={k} className={cn('text-center', y.v === drug && pat === k && 'rounded ring-2 ring-primary')}><span className="inline-block w-20 rounded px-1" style={{ background: `hsl(${[150, 38, 352][y[k]]} 65% 50% / 0.3)` }}>{['low', 'moderate', 'high'][y[k]]}</span></td>)}</tr>)}</tbody></table></div>}
@@ -509,7 +509,7 @@ function TrimesterTool() {
           {PREG.map((x, r) => { const y = 22 + r * 24; return (
             <g key={x.id} {...press(() => setPick(x.id))} aria-label={`${x.l}: ${SIG[man ? x.m : x.w[s]].l}`} aria-pressed={pick === x.id}>
               <rect x={0} y={y} width={360} height={23} rx={5} fill={pick === x.id ? 'hsl(var(--primary) / 0.12)' : 'transparent'} /><text x={4} y={y + 15.5} fontSize={10.5} fontWeight={pick === x.id ? 700 : 400} fill="currentColor">{x.l}</text>
-              {(man ? [x.m] : x.w).map((g, i) => <g key={i}><rect x={X(i) + 2} y={y + 3} width={man ? 220 : 30} height={17} rx={5} fill={hsl(SIG[g].h)} opacity={man || i === s ? 0.85 : 0.35} /><text x={X(i) + (man ? 112 : 17)} y={y + 16} fontSize={11} fontWeight={700} textAnchor="middle" fill="currentColor">{man ? `${SIG[g].m} ${SIG[g].l}` : SIG[g].m}</text></g>)}
+              {(man ? [x.m] : x.w).map((g, i) => <g key={i}><rect x={X(i) + 2} y={y + 3} width={man ? 220 : 30} height={17} rx={5} fill={hsl(SIG[g].h)} opacity={man || i === s ? 1 : 0.35} /><text x={X(i) + (man ? 112 : 17)} y={y + 16} fontSize={11} fontWeight={700} textAnchor="middle" fill={man || i === s ? ink(SIG[g].h, 65, 50) : 'currentColor'}>{man ? `${SIG[g].m} ${SIG[g].l}` : SIG[g].m}</text></g>)}
             </g>); })}
         </svg>
         <div className="min-w-0 space-y-3">

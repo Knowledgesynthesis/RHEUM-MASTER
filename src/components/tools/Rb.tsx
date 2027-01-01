@@ -10,7 +10,7 @@ import { Trend, Key } from '@/components/care/Trend';
 import { Crowd } from '@/components/care/Crowd';
 import { useClock } from '@/lib/useClock';
 import { rng } from '@/lib/skin';
-import { cn } from '@/lib/utils';
+import { cn, ink } from '@/lib/utils';
 import { Frame, Stat } from './Frame';
 import {
   INF, JAK, TAPER, TRIALS, SLICES, arrives, autopilot, board, bridge, bridgeCurve, bsa, coach, course, doseAt, doseBand, flares, grade, heart, lungCount, nnt, patient, people, pick, r1, scOverOral, slice,
@@ -379,7 +379,7 @@ function BodyTour() {
             <circle cx={155} cy={36} r={27} /><rect x={146} y={62} width={18} height={14} /><rect x={103} y={76} width={104} height={142} rx={26} /><rect x={81} y={82} width={26} height={136} rx={13} transform="rotate(12 94 90)" /><rect x={203} y={82} width={26} height={136} rx={13} transform="rotate(-12 216 90)" /><rect x={112} y={214} width={34} height={140} rx={16} /><rect x={164} y={214} width={34} height={140} rx={16} />
           </g>
           <g pointerEvents="none"><path d="M126,92q-18,22 -16,58q18,8 32,-2v-50q-6,-12 -16,-6Z" fill={hsl(262)} fillOpacity={0.22} /><path d="M186,92q18,22 16,58q-10,6 -20,2q2,-18 -14,-24v-30q8,-12 18,-6Z" fill={hsl(262)} fillOpacity={0.22} /><ellipse cx={168} cy={132} rx={15} ry={19} fill={hsl(352)} fillOpacity={0.3} transform="rotate(-25 168 132)" /><ellipse cx={194} cy={172} rx={10} ry={14} fill={hsl(28)} fillOpacity={0.4} /><ellipse cx={138} cy={194} rx={8} ry={13} fill={hsl(186)} fillOpacity={0.4} /><path d="M181,226V300" stroke={hsl(150)} strokeWidth={9} strokeOpacity={0.35} strokeLinecap="round" /><path d="M129,226V346" stroke={hsl(340)} strokeWidth={2} strokeDasharray="4 3" /></g>
-          {ORGANS.map((x, i) => { const on = lit(x.id); return <g key={x.id} role="button" tabIndex={0} aria-pressed={on} aria-label={x.name} onClick={() => tap(x.id)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(x.id); } }} className="cursor-pointer outline-none"><circle cx={x.x} cy={x.y} r={15} fill="transparent" /><circle cx={x.x} cy={x.y} r={on ? 12 : 9.5} fill={hsl(x.hue, 65, 42)} stroke={on ? 'hsl(var(--foreground))' : 'hsl(var(--background))'} strokeWidth={on ? 3 : 1.5} /><text x={x.x} y={x.y + 3.8} fontSize={11} fontWeight={700} textAnchor="middle" fill="white">{i + 1}</text></g>; })}
+          {ORGANS.map((x, i) => { const on = lit(x.id); return <g key={x.id} role="button" tabIndex={0} aria-pressed={on} aria-label={x.name} onClick={() => tap(x.id)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(x.id); } }} className="cursor-pointer outline-none"><circle cx={x.x} cy={x.y} r={15} fill="transparent" /><circle cx={x.x} cy={x.y} r={on ? 12 : 9.5} fill={hsl(x.hue, 65, 42)} stroke={on ? 'hsl(var(--foreground))' : 'hsl(var(--background))'} strokeWidth={on ? 3 : 1.5} /><text x={x.x} y={x.y + 3.8} fontSize={11} fontWeight={700} textAnchor="middle" fill={ink(x.hue, 65, 42)}>{i + 1}</text></g>; })}
           <text x={4} y={14} fontSize={11} fill="currentColor">right</text><text x={306} y={14} fontSize={11} textAnchor="end" fill="currentColor">left</text>
         </svg>
         <div className="min-w-0 space-y-3">

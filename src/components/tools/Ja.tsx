@@ -14,7 +14,7 @@ import { both, one, type Marks } from '@/lib/joints';
 import { TONES, lesionColor, rng } from '@/lib/skin';
 import { useClock } from '@/lib/useClock';
 import { pathOf } from '@/lib/plot';
-import { cn } from '@/lib/utils';
+import { cn, wordTone } from '@/lib/utils';
 import { Frame, Stat } from './Frame';
 import {
   CUTS, DOSES, LADDER, rungNow, START, EYE_ACT, FEVER_FITS, FEVER_NAME, MIMIC_NAME, PATH_NAME, RX_NAME, SUN, TYPE_NAME, autopilot, bandOf, bsa, cjadas10, countAt, esrPts, eyeCase, eyeCourse, eyeInterval, eyeStep, exclusions, feverCase, flared, jadas10, jiaChild, legAdvice, legDiff, marksAt, mas2016, masCase, mimicCase, quietMonths, rashAt, regained, round, spread, sunGrade, temp, toF, yearAt,
@@ -69,7 +69,7 @@ function SorterTool() {
           <Slider label="Months since the start" value={m} min={1} max={12} unit=" months" onChange={setM} />
           <svg viewBox="0 0 360 58" className="mt-2 h-auto w-full" role="img" aria-label={`${n} joints at month ${m}`}>
             <title>{`${n} joints at month ${m}`}</title>
-            {Array.from({ length: 12 }, (_, i) => { const k = countAt(c.course, i + 1); const h = Math.min(30, k * 2.6); return <g key={i} opacity={i + 1 <= m ? 1 : 0.18}><rect x={12 + i * 28.4} y={38 - (i + 1 <= m ? h : 2)} width={22} height={i + 1 <= m ? h : 2} rx={2} fill={hsl(k > 4 ? 352 : 204)} />{i + 1 <= m && <text x={23 + i * 28.4} y={34 - h} fontSize={10} textAnchor="middle" fill="currentColor">{k}</text>}<text x={23 + i * 28.4} y={51} fontSize={10} textAnchor="middle" fill="currentColor" opacity={0.65}>{i + 1}</text></g>; })}
+            {Array.from({ length: 12 }, (_, i) => { const k = countAt(c.course, i + 1); const h = Math.min(30, k * 2.6); return <g key={i}><rect opacity={i + 1 <= m ? 1 : 0.25} x={12 + i * 28.4} y={38 - (i + 1 <= m ? h : 2)} width={22} height={i + 1 <= m ? h : 2} rx={2} fill={hsl(k > 4 ? 352 : 204)} />{i + 1 <= m && <text x={23 + i * 28.4} y={34 - h} fontSize={10} textAnchor="middle" fill="currentColor">{k}</text>}<text x={23 + i * 28.4} y={51} fontSize={10} textAnchor="middle" fill="currentColor" opacity={0.75}>{i + 1}</text></g>; })}
             <path d="M180.6,4V42" stroke="currentColor" strokeDasharray="3 3" strokeOpacity={0.7} /><text x={176} y={10} fontSize={10} textAnchor="end" fill="currentColor">these months set the name</text>
           </svg>
         </div>
@@ -174,7 +174,7 @@ function LegTool() {
           <title>{`Leg difference ${d.toFixed(1)} centimeters`}</title>
           <Leg x={96} len={base + d * 7} sick={act > 0 && A < on + act} plate={sickOpen} name="knee with arthritis" /><Leg x={196} len={base} sick={false} plate={open} name="other leg" />
           {(() => { const y1 = 22 + base + d * 7, y2 = 22 + base; return <g stroke={hsl(28, 90)} strokeWidth={1.5}><line x1={70} x2={262} y1={y1 + 3} y2={y1 + 3} strokeDasharray="4 3" /><line x1={170} x2={262} y1={y2 + 3} y2={y2 + 3} strokeDasharray="4 3" />{Math.abs(d) > 0.15 && <path d={`M252,${y1 + 3}V${y2 + 3}`} />}</g>; })()}
-          <text x={268} y={22 + base + d * 3.5 + 1} fontSize={14} fontWeight={700} fill={hsl(28, 90, 45)}>{`${d > 0 ? '+' : ''}${d.toFixed(1)} cm`}</text>
+          <text x={268} y={22 + base + d * 3.5 + 1} fontSize={14} fontWeight={700} fill={wordTone(hsl(28, 90, 45))}>{`${d > 0 ? '+' : ''}${d.toFixed(1)} cm`}</text>
           <text x={268} y={22 + base + d * 3.5 + 15} fontSize={10} fill="currentColor">{d > 0.1 ? 'longer' : d < -0.1 ? 'shorter' : 'equal'}</text>
           <text x={4} y={208} fontSize={10} fill="currentColor" opacity={0.7}>Difference drawn larger than life.</text>
         </svg>
@@ -440,7 +440,7 @@ function FeverTool() {
       <Plot h={220} x={[0, 168]} y={f ? [96, 106] : [35.5, 41]} xTicks={[]} yTicks={f ? [96, 98, 100, 102, 104, 106] : [36, 37, 38, 39, 40, 41]} xLabel="day" yLabel={f ? 'temperature, °F' : 'temperature, °C'} title="Temperature over 7 days">
         {(sx, sy) => <g>
           {Array.from({ length: 7 }, (_, d) => <g key={d}><rect x={sx(d * 24)} y={14} width={sx(6) - sx(0)} height={170} fill="currentColor" opacity={0.06} /><rect x={sx(d * 24 + 20)} y={14} width={sx(4) - sx(0)} height={170} fill="currentColor" opacity={0.06} /><text x={sx(d * 24 + 12)} y={197} fontSize={10} textAnchor="middle" fill="currentColor">{d + 1}</text></g>)}
-          <path d={`M${sx(0)},${sy(u(39))}H${sx(168)}`} stroke={hsl(352)} strokeDasharray="5 4" /><text x={sx(3)} y={25} fontSize={10} fill={hsl(352, 70, 45)}>{f ? 'dashed: 102.2 °F' : 'dashed: 39 °C'}</text>
+          <path d={`M${sx(0)},${sy(u(39))}H${sx(168)}`} stroke={hsl(352)} strokeDasharray="5 4" /><text x={sx(3)} y={25} fontSize={10} fill={wordTone(hsl(352, 70, 45))}>{f ? 'dashed: 102.2 °F' : 'dashed: 39 °C'}</text>
           <path d={`M${sx(0)},${sy(u(37.5))}H${sx(168)}`} stroke={hsl(150)} strokeDasharray="2 3" />
           <path d={pathOf(c.pts.map(([a, b]) => [a, u(b)]), sx, sy)} fill="none" stroke={hsl(5, 75)} strokeWidth={2} strokeLinejoin="round" />
           <path d={`M${sx(h)},14V184`} stroke="currentColor" strokeWidth={1.4} /><circle cx={sx(h)} cy={sy(u(at))} r={4.5} fill={hsl(28, 90)} />

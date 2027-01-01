@@ -8,7 +8,7 @@ import { Trend, Key } from '@/components/care/Trend';
 import { Crowd } from '@/components/care/Crowd';
 import { rng, TONES, mix } from '@/lib/skin';
 import { useClock } from '@/lib/useClock';
-import { cn } from '@/lib/utils';
+import { cn, ink, wordTone } from '@/lib/utils';
 import { Frame, Stat } from './Frame';
 import {
   APS0, FEATS, LN_CLASSES, LONG, PLASMA, RASH, ROAD, RX, apsPoints, apsPt, beats, biopsy, blockBy, blockRisk, clotShare, csleDose, cup, fall, goalAt, igg, lnPlans, onRoad, r2, rashPt, readUpcr, road, side, strip, tubes, upcr,
@@ -287,15 +287,15 @@ function MixTool() {
         <title>Four test tubes with their clotting times</title>
         <rect x={8} y={150} width={344} height={12} rx={4} fill="hsl(28 35% 50%)" opacity={0.6} />
         {BENCH.map((b, i) => { const x = 46 + i * 89, on = ran.includes(b.v), done = on && seen(b.v), t = s.t[b.v]; const now = on ? Math.min(c.running ? c.t : t, t) : 0; const mixed = b.v === 'mix' || b.v === 'warm'; return (
-          <g key={b.v} opacity={on ? 1 : 0.45}>
+          <g key={b.v} opacity={on ? 1 : 0.7}>
             <path d={`M${x - 15},28V138A15,15 0 0 0 ${x + 15},138V28`} fill="hsl(200 40% 80%)" fillOpacity={0.15} stroke="currentColor" strokeOpacity={0.55} strokeWidth={2} />
             <path d={`M${x - 13},74V138A13,13 0 0 0 ${x + 13},138V74Z`} fill={mixed ? 'hsl(52 90% 68%)' : 'hsl(44 85% 58%)'} />
             {mixed && <path d={`M${x - 13},74V106H${x + 13}V74Z`} fill="hsl(80 65% 66%)" />}
             {b.v === 'lipid' && Array.from({ length: 9 }, (_, j) => <circle key={j} cx={x - 9 + (j % 3) * 9} cy={86 + Math.floor(j / 3) * 17} r={3.4} fill="hsl(200 80% 88%)" stroke={hsl(200)} />)}
             {done && <path d={`M${x - 12},96C${x - 6},86 ${x + 6},104 ${x + 12},92V138A12,12 0 0 1 ${x - 12},138Z`} fill={hsl(352, 60, 42)} opacity={0.88} />}
-            <text x={x} y={16} fontSize={16} fontWeight={700} textAnchor="middle" fill={done ? hsl(t > LONG ? 352 : 150, 65, 42) : 'currentColor'}>{on ? `${Math.round(done ? t : now)} s` : '?'}</text>
+            <text x={x} y={16} fontSize={16} fontWeight={700} textAnchor="middle" fill={done ? wordTone(hsl(t > LONG ? 352 : 150, 65, 42)) : 'currentColor'}>{on ? `${Math.round(done ? t : now)} s` : '?'}</text>
             <text x={x} y={178} fontSize={10.5} fontWeight={600} textAnchor="middle" fill="currentColor">{b.l}</text><text x={x} y={191} fontSize={10} textAnchor="middle" fill="currentColor" opacity={0.75}>{b.sub}</text>
-            {done && <text x={x} y={207} fontSize={10.5} fontWeight={700} textAnchor="middle" fill={hsl(t > LONG ? 352 : 150, 65, 42)}>{t > LONG ? 'stays long' : 'in time'}</text>}
+            {done && <text x={x} y={207} fontSize={10.5} fontWeight={700} textAnchor="middle" fill={wordTone(hsl(t > LONG ? 352 : 150, 65, 42))}>{t > LONG ? 'stays long' : 'in time'}</text>}
           </g>); })}
       </svg>
       <div className="mt-2 flex flex-wrap gap-2">{BENCH.map((b) => <Button key={b.v} variant={ran.includes(b.v) ? 'soft' : 'outline'} onClick={() => run(b.v)}>{b.l}</Button>)}</div>
@@ -322,7 +322,7 @@ function ApsTool() {
   const [i, setI] = useState<ApsIn>(APS_PRE[0].v); const set = (q: Partial<ApsIn>) => setI((o) => ({ ...o, ...q })); const x = apsPoints(i);
   const tower = (parts: [string, number][], total: number, cx: number, label: string) => { let at = 0; const cap = 12; return (
     <g><rect x={cx - 34} y={20} width={68} height={cap * 13} rx={6} className="fill-muted" />
-      {parts.filter(([, v]) => v > 0).map(([k, v]) => { const y0 = Math.min(at, cap), y1 = Math.min(at + v, cap); at += v; return y1 > y0 ? <g key={k}><rect x={cx - 32} y={20 + (cap - y1) * 13 + 1} width={64} height={(y1 - y0) * 13 - 2} rx={3} fill={hsl({ vte: 220, art: 352, micro: 280, ob: 320, valve: 20, plt: 170, la: 250, elisa: 45 }[k] ?? 200, 60, 52)} /><text x={cx} y={20 + (cap - (y0 + y1) / 2) * 13 + 4} fontSize={11} fontWeight={700} textAnchor="middle" fill="hsl(0 0% 100%)">{v}</text></g> : null; })}
+      {parts.filter(([, v]) => v > 0).map(([k, v]) => { const y0 = Math.min(at, cap), y1 = Math.min(at + v, cap); at += v; const hu = { vte: 220, art: 352, micro: 280, ob: 320, valve: 20, plt: 170, la: 250, elisa: 45 }[k] ?? 200; return y1 > y0 ? <g key={k}><rect x={cx - 32} y={20 + (cap - y1) * 13 + 1} width={64} height={(y1 - y0) * 13 - 2} rx={3} fill={hsl(hu, 60, 52)} /><text x={cx} y={20 + (cap - (y0 + y1) / 2) * 13 + 4} fontSize={11} fontWeight={700} textAnchor="middle" fill={ink(hu, 60, 52)}>{v}</text></g> : null; })}
       <path d={`M${cx - 42},${20 + (cap - 3) * 13}H${cx + 42}`} stroke="currentColor" strokeWidth={2} strokeDasharray="4 3" /><text x={cx} y={12} fontSize={12} fontWeight={700} textAnchor="middle" fill="currentColor">{`${label} ${total}`}</text></g>); };
   const legend = [...Object.entries(x.clin), ...Object.entries(x.labs)].filter(([, v]) => v > 0) as [string, number][];
   return (
@@ -442,7 +442,7 @@ function SidesTool() {
         <rect x={120} y={22} width={126} height={264} fill={hsl(45, 90, 55)} opacity={0.12} /><rect x={246} y={22} width={108} height={264} fill={hsl(262)} opacity={0.1} />
         <text x={183} y={14} fontSize={11} fontWeight={700} textAnchor="middle" fill="currentColor">more in children</text><text x={300} y={14} fontSize={11} fontWeight={700} textAnchor="middle" fill="currentColor">more in adults</text>
         <path d="M246,22V286" stroke="currentColor" strokeWidth={1.5} />
-        {FEATS.map((y, i) => { const Y = 36 + i * 21.5, sh = !!ans[y.id], sd = side(y); return <g key={y.id} opacity={sh ? 1 : 0.4}><text x={4} y={Y + 4} fontSize={11} fontWeight={f?.id === y.id ? 700 : 400} fill="currentColor">{y.name}</text>{sh && <g stroke={hsl(sd === 'child' ? 34 : sd === 'adult' ? 262 : 210, 70, 48)} fill={hsl(sd === 'child' ? 34 : sd === 'adult' ? 262 : 210, 70, 48)}><path d={`M${X(y.lo)},${Y}H${X(y.hi)}`} strokeWidth={2.4} />{sd === 'same' ? <rect x={X(y.rr) - 5} y={Y - 5} width={10} height={10} /> : <circle cx={X(y.rr)} cy={Y} r={6} />}</g>}</g>; })}
+        {FEATS.map((y, i) => { const Y = 36 + i * 21.5, sh = !!ans[y.id], sd = side(y); return <g key={y.id} opacity={sh ? 1 : 0.75}><text x={4} y={Y + 4} fontSize={11} fontWeight={f?.id === y.id ? 700 : 400} fill="currentColor">{y.name}</text>{sh && <g stroke={hsl(sd === 'child' ? 34 : sd === 'adult' ? 262 : 210, 70, 48)} fill={hsl(sd === 'child' ? 34 : sd === 'adult' ? 262 : 210, 70, 48)}><path d={`M${X(y.lo)},${Y}H${X(y.hi)}`} strokeWidth={2.4} />{sd === 'same' ? <rect x={X(y.rr) - 5} y={Y - 5} width={10} height={10} /> : <circle cx={X(y.rr)} cy={Y} r={6} />}</g>}</g>; })}
         {[0.4, 0.6, 1, 1.5, 2].map((v) => <text key={v} x={X(v)} y={300} fontSize={10} textAnchor="middle" fill="currentColor">{v}</text>)}<text x={240} y={314} fontSize={10} textAnchor="middle" fill="currentColor">adult risk divided by child risk</text>
       </svg>
       {lastF && <Verdict tone={ans[lastF.id] === side(lastF) ? 'ok' : 'warn'} title={`${lastF.name}: ${side(lastF) === 'same' ? 'no difference' : `more in ${side(lastF) === 'child' ? 'children' : 'adults'}`}`}>Ratio {lastF.rr} (95% interval {lastF.lo} to {lastF.hi}). {lastF.id === 'kid' ? 'Nephritis is found in 50 to 82% of children and 20 to 40% of adults. Urine at every visit.' : lastF.id === 'seiz' || lastF.id === 'neuro' ? 'A first seizure in a child with lupus: exclude infection, clot and high pressure first.' : lastF.id === 'joint' ? 'Joints alone do not separate the ages, and they are often taken for juvenile arthritis.' : side(lastF) === 'same' ? 'The interval crosses 1.' : 'The interval does not touch 1.'}</Verdict>}
@@ -464,7 +464,7 @@ function DoseTool() {
         <text x={6} y={14} fontSize={11.5} fontWeight={700} fill="currentColor">{`Hydroxychloroquine 200 mg: ${d.tabs} ${d.tabs === 1 ? 'tablet' : 'tablets'} a week`}</text>
         <rect x={4} y={24} width={352} height={72} rx={10} fill={hsl(200, 55, 60)} opacity={0.2} stroke="currentColor" strokeOpacity={0.35} />
         {d.week.map((n, i) => <g key={i}><rect x={10 + i * 49.3} y={30} width={45} height={60} rx={7} className="fill-background" stroke="currentColor" strokeOpacity={0.35} /><text x={32 + i * 49.3} y={44} fontSize={11} textAnchor="middle" fill="currentColor">{DAY[i]}</text>{Array.from({ length: n }, (_, j) => <g key={j}><rect x={(n > 1 ? 13 : 21) + j * 20 + i * 49.3} y={58} width={18} height={15} rx={7} fill="hsl(40 60% 88%)" stroke={hsl(34, 60, 45)} /><path d={`M${(n > 1 ? 22 : 30) + j * 20 + i * 49.3},59v13`} stroke={hsl(34, 60, 45)} /></g>)}{n === 0 && <text x={32 + i * 49.3} y={70} fontSize={10} textAnchor="middle" fill="currentColor" opacity={0.7}>rest</text>}</g>)}
-        <text x={6} y={114} fontSize={11} fill="currentColor">{`5 × ${kg} = ${5 * kg} mg a day${5 * kg > 400 ? ', capped at 400' : ''}. This week: ${r2(d.real)} mg/kg a day.`}</text>
+        <text x={6} y={114} fontSize={11} fill="currentColor">{`5 × ${kg} = ${5 * kg} mg a day${5 * kg > 400 ? ', cap 400' : ''}. This week ${r2(d.real)} mg/kg.`}</text>
       </svg>
       <div className="grid gap-4 md:grid-cols-2">
         <Rows rows={[['Body surface', `√(${cm} × ${kg} ÷ 3,600) = ${r2(d.m2)} m²`], ['Mycophenolate mofetil', `600 × ${r2(d.m2)} = ${Math.round(600 * d.m2)} mg twice a day`], ['With 250 mg capsules', `${d.mmf250} mg twice a day${d.mmfCap ? ' (ceiling)' : ''}`], ['Steroid pulse', `${d.pulse} mg${d.pulseCap ? ' (ceiling)' : ''}, up to 3 days`]]} />
@@ -496,7 +496,7 @@ function FetusTool() {
         <path d={Array.from({ length: 69 }, (_, i) => { const q = 6 + i / 2; return `${i ? 'L' : 'M'}${X(q).toFixed(1)},${(128 - blockBy(q) * 0.88).toFixed(1)}`; }).join('')} fill="none" stroke={hsl(352)} strokeWidth={2.4} strokeDasharray="5 4" />
         <path d={`M24,130H350M${X(w)},26V136`} stroke="currentColor" strokeWidth={1.4} />
         {[10, 16, 20, 26, 32, 38].map((v) => <text key={v} x={X(v)} y={145} fontSize={10.5} textAnchor="middle" fill="currentColor">{v}</text>)}<text x={186} y={160} fontSize={10.5} textAnchor="middle" fill="currentColor">weeks of pregnancy</text>
-        <text x={352} y={102} fontSize={10.5} textAnchor="end" fill={hsl(262, 60, 50)}>antibody</text>
+        <text x={352} y={102} fontSize={10.5} textAnchor="end" fill={wordTone(hsl(262, 60, 50))}>antibody</text>
         {hcq && <g><rect x={X(9)} y={112} width={X(40) - X(9)} height={9} rx={4} fill={hsl(172, 55, 42)} /><text x={X(9)} y={108} fontSize={10} fill="currentColor">hydroxychloroquine</text></g>}
         {(prior ? [16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26] : [17, 20, 23, 26]).map((v) => <path key={v} d={`M${X(v)},38l-4,-7h8Z`} fill="currentColor" />)}
       </svg>

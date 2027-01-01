@@ -10,7 +10,7 @@ import { JointMap, JointKey, cycle } from '@/components/joint/JointMap';
 import { HandFilm, JointFilm } from '@/components/joint/HandFilm';
 import { JOINT, SET28, both, count, one, type Marks } from '@/lib/joints';
 import { useClock } from '@/lib/useClock';
-import { cn } from '@/lib/utils';
+import { cn, wordTone } from '@/lib/utils';
 import { Frame, Stat } from './Frame';
 import {
   BAND, BAND_HUE, DXS, STEPS, TRUTHS, activityAt, autopilot, boolean2, cdai, cdaiBand, chain, dasBand, dasCrp, dasEsr, dasTerms, drill, erosionOf, filmState, fingerAngles, fingerCase, frontWord, grade, inBoolean, kindOf, load, mimic, narrowOf, neck, points, r1, sdai, sdaiBand, sharpFilm, sharpOf, trap, yearCourse, yearPt,
@@ -124,7 +124,7 @@ function BeforeTool() {
         <title>Stages from genes to arthritis</title>
         <path d="M10,150Q90,142 168,118T350,34V168H10Z" fill={hsl(352)} opacity={0.13} /><path d="M10,150Q90,142 168,118T350,34" fill="none" stroke={hsl(352)} strokeWidth={2.5} />
         <path d="M10,160C120,158 150,136 200,112S300,86 350,84" fill="none" stroke={hsl(262)} strokeWidth={2} strokeDasharray="5 4" />
-        <text x={14} y={16} fontSize={11} fill={hsl(352, 65, 48)}>risk (solid)</text><text x={14} y={31} fontSize={11} fill={hsl(262, 60, 58)}>antibodies (dashed): median 4.5 years ahead</text>
+        <text x={14} y={16} fontSize={11} fill={wordTone(hsl(352, 65, 48))}>risk (solid)</text><text x={14} y={31} fontSize={11} fill={wordTone(hsl(262, 60, 58))}>antibodies (dashed): median 4.5 years ahead</text>
         <g className="text-muted-foreground" fontSize={10} fill="currentColor"><path d="M10,170H350" stroke="currentColor" strokeOpacity={0.5} /><text x={12} y={184}>genes, smoke</text><text x={150} y={184} textAnchor="middle">immune, no pain</text><text x={246} y={184} textAnchor="middle">pain</text><text x={350} y={184} textAnchor="end">swelling</text></g>
         {STAGES.map((q, k) => (
           <g key={q.id} role="button" tabIndex={0} aria-pressed={k === i} aria-label={q.name} className="cursor-pointer outline-none focus-visible:opacity-70" onClick={() => setI(k)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setI(k); } }}>
@@ -440,7 +440,7 @@ function NeckTool() {
         </g>
         {pan > 0 && <ellipse cx={dr + (pan * S) / 2} cy={86} rx={(pan * S) / 2 + 2} ry={20} fill={hsl(352, 60, 62)} />}
         <g fontSize={11} fill="currentColor"><text x={dl + 27} y={96} textAnchor="middle" fill="hsl(30 30% 25%)">dens</text><text x={dl + 22} y={152} textAnchor="middle" fill="hsl(30 30% 25%)">C2</text><text x={ax - 13} y={92} textAnchor="middle" fill="hsl(30 30% 25%)">C1</text><text x={px + 13} y={92} textAnchor="middle" fill="hsl(30 30% 25%)">C1</text></g>
-        <g strokeWidth={2} fontSize={11.5} fontWeight={700}><path d={`M${ax},116H${dl}M${ax},111v10M${dl},111v10`} stroke={hsl(204, 80, 45)} /><text x={Math.min(ax, 136)} y={134} textAnchor="end" fill={hsl(204, 80, 45)}>{`front ${n.front} mm`}</text><path d={`M${dr},116H${px}M${dr},111v10M${px},111v10`} stroke={hsl(262, 60, 55)} /><text x={356} y={130} textAnchor="end" fill={hsl(262, 60, 55)}>{`back ${n.back} mm`}</text></g>
+        <g strokeWidth={2} fontSize={11.5} fontWeight={700}><path d={`M${ax},116H${dl}M${ax},111v10M${dl},111v10`} stroke={hsl(204, 80, 45)} /><text x={Math.min(ax, 136)} y={134} textAnchor="end" fill={wordTone(hsl(204, 80, 45))}>{`front ${n.front} mm`}</text><path d={`M${dr},116H${px}M${dr},111v10M${px},111v10`} stroke={hsl(262, 60, 55)} /><text x={356} y={130} textAnchor="end" fill={wordTone(hsl(262, 60, 55))}>{`back ${n.back} mm`}</text></g>
         <text x={dr + 47} y={226} fontSize={11} textAnchor="middle" fill="hsl(30 30% 25%)">cord</text>
       </svg>
       <div className="mt-3 grid gap-4 md:grid-cols-2">

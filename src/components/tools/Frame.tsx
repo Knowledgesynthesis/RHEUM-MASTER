@@ -1,4 +1,4 @@
-import { cn } from '@/lib/utils';
+import { cn, wordTone } from '@/lib/utils';
 import type { ReactNode } from 'react';
 import { Card } from '@/components/ui/Card';
 import { Cite } from '@/components/ui/Cite';
@@ -26,7 +26,7 @@ export function Stat({ label, value, tone }: { label: string; value: ReactNode; 
   return (
     <div className="min-w-0 rounded-xl bg-muted/60 px-2.5 py-2">
       <div className="text-xs text-muted-foreground [hyphens:auto]">{label}</div>
-      <div className={cn('font-bold tabular-nums', typeof value === 'string' && value.length > 5 ? 'text-base leading-7' : 'text-xl')} style={{ color: tone }}>{value}</div>
+      <div className={cn('font-bold tabular-nums', typeof value === 'string' && value.length > 5 ? 'text-base leading-7' : 'text-xl')} style={{ color: tone && wordTone(tone) }}>{value}</div>
     </div>
   );
 }

@@ -10,7 +10,7 @@ import { JointMap } from '@/components/joint/JointMap';
 import { VesselTree, VESSEL, type VesselMark } from '@/components/joint/VesselTree';
 import { both, type Marks } from '@/lib/joints';
 import { rng } from '@/lib/skin';
-import { cn } from '@/lib/utils';
+import { cn, ink, wordTone } from '@/lib/utils';
 import { Frame, Stat } from './Frame';
 import {
   ARMS, BANDS, GIRDLE, HUNT, LR, SCAN, SITES, SIZE_TEST, armDiff, bloodLR, chain, eyeRisk, feel, gcaYear, girdlePt, haloPt, hits, huntPt, lrNeg, lrPos, lvvPt, mimicPt, need, plan15, pmrPt, pmrScore, pmrState, segAt, signPt, takScore, taper, total,
@@ -96,8 +96,8 @@ function VesselLadder() {
           return (
             <g key={x.id} role="button" tabIndex={0} aria-pressed={id === x.id} aria-label={x.name} className="cursor-pointer outline-none focus-visible:opacity-60" onClick={() => pick(x)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(x); } }}>
               <rect x={12} y={y - 1} width={336} height={15} fill="transparent" />
-              <rect x={X(x.lo)} y={y} width={X(x.hi) - X(x.lo)} height={12.5} rx={6} fill={`hsl(${h} 65% 55%)`} fillOpacity={lit ? 0.9 : 0.22} stroke={id === x.id ? 'currentColor' : 'none'} strokeWidth={1.6} />
-              <text x={all ? X(3.2) : left ? X(x.lo) - 5 : X(x.hi) + 5} y={y + 10} textAnchor={all ? 'middle' : left ? 'end' : 'start'} fontSize={10.5} fontWeight={lit ? 700 : 400} fill="currentColor" fillOpacity={lit ? 1 : 0.6}>{x.name}</text>
+              <rect x={X(x.lo)} y={y} width={X(x.hi) - X(x.lo)} height={12.5} rx={6} fill={`hsl(${h} 65% 55%)`} fillOpacity={lit ? 1 : 0.22} stroke={id === x.id ? 'currentColor' : 'none'} strokeWidth={1.6} />
+              <text x={all ? X(3.2) : left ? X(x.lo) - 5 : X(x.hi) + 5} y={y + 10} textAnchor={all ? 'middle' : left ? 'end' : 'start'} fontSize={10.5} fontWeight={lit ? 700 : 400} fill={all && lit ? ink(h, 65, 55) : 'currentColor'} fillOpacity={lit ? 1 : 0.8}>{x.name}</text>
             </g>
           );
         })}
@@ -338,7 +338,7 @@ function FirstDay() {
         <title>{`Left eye: no sight. Right eye: risk of loss ${risk} of 100`}</title>
         <Field x={96} label="left eye: lost" lost risk={100} /><Field x={264} label={i === 0 ? 'right eye: at risk' : `right eye: risk ${risk} of 100`} lost={false} risk={risk} />
       </svg>
-      <ol className="mt-2 space-y-1.5 text-sm">{opts.map((o, k) => <li key={k} className="flex gap-2"><span className="font-semibold" style={{ color: o.good ? GREEN : o.bad ? RED : AMBER }}>{o.good ? 'Good' : o.bad ? 'Harm' : 'Hm'}</span><span className="min-w-0"><span className="font-medium">{o.l}. </span>{o.say}</span></li>)}</ol>
+      <ol className="mt-2 space-y-1.5 text-sm">{opts.map((o, k) => <li key={k} className="flex gap-2"><span className="font-semibold" style={{ color: o.good ? wordTone(GREEN) : o.bad ? wordTone(RED) : wordTone(AMBER) }}>{o.good ? 'Good' : o.bad ? 'Harm' : 'Hm'}</span><span className="min-w-0"><span className="font-medium">{o.l}. </span>{o.say}</span></li>)}</ol>
       {!done ? (
         <div className="mt-3"><p className="mb-2 text-sm font-medium">{DAY[i].ask}</p><div className="flex flex-col gap-1.5">{DAY[i].opts.map((o, k) => <Chip key={o.l} on={false} onClick={() => setPicks((v) => [...v, k])}>{o.l}</Chip>)}</div></div>
       ) : (
@@ -438,7 +438,7 @@ function ShoulderGirdle() {
   return (
     <Frame id="shoulder-girdle" title="Stiff, weak or stuck?" sub="Two sore shoulders, endless patients. Compare power, who can lift the arm, stiffness and blood." src={['va-pmrcrit', 'va-pmr15', 'va-eular']}>
       <div className="grid items-center gap-3 sm:grid-cols-2">
-        <div><ArmArc act={p.act} pass={p.pass} /><p className="text-center text-xs text-muted-foreground"><span style={{ color: 'hsl(212 75% 45%)' }}>solid: the person lifts to {p.act}°</span>; <span style={{ color: AMBER }}>dashed: you lift to {p.pass}°</span></p></div>
+        <div><ArmArc act={p.act} pass={p.pass} /><p className="text-center text-xs text-muted-foreground"><span style={{ color: wordTone('hsl(212 75% 45%)') }}>solid: the person lifts to {p.act}°</span>; <span style={{ color: wordTone(AMBER) }}>dashed: you lift to {p.pass}°</span></p></div>
         <Rows rows={[['Age', p.age], ['Power, 0 to 5', p.power], ['Stiff after waking', `${p.stiff} min`], ['CRP, mg/dL', p.crp.toFixed(1)], ['CK, U/L', p.ck.toLocaleString('en-US')], ['Wrists, knuckles', p.hands ? 'swollen' : 'quiet']]} />
       </div>
       <div className="mt-3"><Guess q={q} right={p.kind} ask="What is it?" options={[{ v: 'pmr', l: 'PMR' }, { v: 'myo', l: 'Myositis' }, { v: 'frozen', l: 'Frozen shoulders' }, { v: 'ra', l: 'Late RA' }, { v: 'thyroid', l: 'Low thyroid' }]} /></div>
@@ -505,7 +505,7 @@ function PulseHunt() {
         <VesselTree marks={marks} ring={done ? mark : []} onPick={tap} title="Arteries of the body: tap one" />
         <div className="min-w-0 space-y-3">
           <Segmented label="Your tap will" value={mode} onChange={setMode} options={[{ v: 'feel', l: 'Feel' }, { v: 'listen', l: 'Listen' }, { v: 'mark', l: 'Mark narrow' }]} />
-          <ul className="min-h-[5rem] space-y-0.5 text-sm" aria-live="polite">{found.length === 0 && <li className="text-muted-foreground">Start with both arm arteries, then the legs. The patient’s right side is on your left.</li>}{found.map((f) => <li key={f.k} style={{ color: f.bad ? RED : undefined }}>{f.t}</li>)}</ul>
+          <ul className="min-h-[5rem] space-y-0.5 text-sm" aria-live="polite">{found.length === 0 && <li className="text-muted-foreground">Start with both arm arteries, then the legs. The patient’s right side is on your left.</li>}{found.map((f) => <li key={f.k} style={{ color: f.bad ? wordTone(RED) : undefined }}>{f.t}</li>)}</ul>
           <div className="text-sm"><span className="font-medium">Marked: </span>{mark.length ? mark.map((m) => VESSEL[m]?.name ?? m).join(', ') : 'none yet'}</div>
           {!done && <Button disabled={!mark.length} onClick={() => { setDone(true); setScore((x) => ({ n: x.n + 1, ok: x.ok + (ok ? 1 : 0) })); }}>Check my answer</Button>}
           <div className="text-xs text-muted-foreground">{score.ok} of {score.n} right</div>
