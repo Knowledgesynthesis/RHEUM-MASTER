@@ -593,7 +593,7 @@ function CancerTool() {
         </div>
         <div className="space-y-3">
           <svg viewBox="0 0 360 108" className="h-auto w-full" role="img" aria-label={`${T.l}: ${r.high} high, ${r.mid} middle signs`}><title>{`${T.l}: ${r.high} high and ${r.mid} middle signs`}</title>
-            {(['standard', 'moderate', 'high'] as Tier[]).map((t, i) => <g key={t}><rect x={8 + i * 116} y={74 - i * 22} width={112} height={26 + i * 22} rx={6} fill={hsl([204, 32, 352][i], 65, 42)} fillOpacity={r.tier === t ? 1 : 0.22} /><text x={64 + i * 116} y={92} fontSize={12} fontWeight={600} textAnchor="middle" fill={r.tier === t ? 'hsl(0 0% 100%)' : 'currentColor'}>{['standard', 'middle', 'high'][i]}</text></g>)}
+            {(['standard', 'moderate', 'high'] as Tier[]).map((t, i) => <g key={t}><rect x={8 + i * 116} y={74 - i * 22} width={112} height={26 + i * 22} rx={6} fill={hsl([204, 32, 352][i], 65, 42)} fillOpacity={r.tier === t ? 1 : 0.22} /><text x={64 + i * 116} y={92} fontSize={12} fontWeight={600} textAnchor="middle" fill={r.tier === t ? ink([204, 32, 352][i], 65, 42) : 'currentColor'}>{['standard', 'middle', 'high'][i]}</text></g>)}
             {!child && <circle cx={64 + (r.tier === 'high' ? 232 : r.tier === 'moderate' ? 116 : 0)} cy={(r.tier === 'high' ? 30 : r.tier === 'moderate' ? 52 : 74) - 11} r={9} fill="currentColor" />}
             <text x={8} y={14} fontSize={12} fill="currentColor">{child ? 'the steps are for adults only' : `${r.high} high, ${r.mid} middle`}</text></svg>
           <Verdict tone={T.tone} title={T.l}>{T.say}</Verdict>

@@ -222,7 +222,7 @@ function IvigMath() {
         <div className="min-w-0 space-y-3">
           <Slider label="Month of the infusion" value={mon + 1} min={1} max={12} onChange={(v) => setMon(v - 1)} hint={M.MONTHS[mon]} />
           <svg viewBox="0 0 360 74" className="h-auto w-full" role="img" aria-label={`Live vaccines wait from ${M.MONTHS[mon]} to ${M.MONTHS[free]} of the next year`}><title>{`Live vaccines wait from ${M.MONTHS[mon]} to ${M.MONTHS[free]} of the next year`}</title>
-            {Array.from({ length: 12 }, (_, i) => { const ok = i === 11; return <g key={i}><rect x={2 + i * 30} y={10} width={27} height={34} rx={5} fill={ok ? GREEN : RED} fillOpacity={ok ? 0.85 : 0.2} stroke={ok ? GREEN : RED} /><text x={15.5 + i * 30} y={31} textAnchor="middle" fontSize={11} fontWeight={700} fill={ok ? 'hsl(0 0% 100%)' : 'currentColor'}>{ok ? '✓' : i === 0 ? 'IV' : '✗'}</text><text x={15.5 + i * 30} y={59} textAnchor="middle" fontSize={10} fill="currentColor">{M.MONTHS[(mon + i) % 12]}</text></g>; })}
+            {Array.from({ length: 12 }, (_, i) => { const ok = i === 11; return <g key={i}><rect x={2 + i * 30} y={10} width={27} height={34} rx={5} fill={ok ? GREEN : RED} fillOpacity={ok ? 1 : 0.2} stroke={ok ? GREEN : RED} /><text x={15.5 + i * 30} y={31} textAnchor="middle" fontSize={11} fontWeight={700} fill={ok ? 'hsl(0 0% 7%)' : 'currentColor'}>{ok ? '✓' : i === 0 ? 'IV' : '✗'}</text><text x={15.5 + i * 30} y={59} textAnchor="middle" fontSize={10} fill="currentColor">{M.MONTHS[(mon + i) % 12]}</text></g>; })}
           </svg>
           <p className="text-xs text-muted-foreground">Red: MMR and varicella wait. Inactivated vaccines stay on time.</p>
         </div>

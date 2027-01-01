@@ -7,7 +7,7 @@ import { Trend, Key } from '@/components/care/Trend';
 import { Crowd } from '@/components/care/Crowd';
 import { rng } from '@/lib/skin';
 import { useClock } from '@/lib/useClock';
-import { cn } from '@/lib/utils';
+import { cn, wordTone } from '@/lib/utils';
 import { Frame, Stat } from './Frame';
 import {
   AAV, ACC, CUT, EOS_NAME, FILM_NAME, ICBD, NERVES, PAT_NAME, ULCER_NAME, aavScore, ancaCase, angiogram, bandOf, bsa, clamp, crescents, crop, cryoCase, cryocrit, cycPerKg, cycPulse, death09, death96, depositYield, egpaSevere, eosCase, eosCount, fallen, ffs09, ffs96, icbd, journey, kept, nerveCase, neutrophils, panPlan, postTest, pred, predSum, relapseFree, relapseRate, rituxFollow, rituxInduction, round, ulcerCase, vesselYield, visit,
@@ -496,7 +496,7 @@ function IcbdPoints() {
             <text x={lx} y={ly + 3} textAnchor={Math.abs(side) < 0.2 ? 'middle' : side > 0 ? 'start' : 'end'} fontSize={11.5} fontWeight={sel ? 700 : 400} fill="currentColor">{sel ? '✓ ' : ''}{i.l}</text>
           </g>
         ); })}
-        <text x={180} y={120} textAnchor="middle" fontSize={34} fontWeight={800} fill={ok ? 'hsl(350 72% 50%)' : 'currentColor'}>{s}</text><text x={180} y={138} textAnchor="middle" fontSize={11} fill="currentColor">4 or more</text>
+        <text x={180} y={120} textAnchor="middle" fontSize={34} fontWeight={800} fill={ok ? wordTone('hsl(350 72% 50%)') : 'currentColor'}>{s}</text><text x={180} y={138} textAnchor="middle" fontSize={11} fill="currentColor">4 or more</text>
       </svg>
       <ul className="mt-1 grid gap-x-4 text-xs text-muted-foreground sm:grid-cols-2">{ICBD.map((i) => <li key={i.k}><strong>{i.l} ({i.pts}):</strong> {i.d}</li>)}</ul>
       <div className="mt-3 space-y-2">

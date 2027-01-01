@@ -158,7 +158,7 @@ const Bar = ({ rows, max, cut, total, unit }: { rows: [string, number][]; max: n
   return (
     <div>
       <div className="relative h-7 overflow-hidden rounded-lg bg-muted">
-        {pos.map((r, i) => { const left = (x / max) * 100, w = (r[1] / max) * 100; x += r[1]; return <span key={r[0]} title={`${r[0]} ${r[1]}`} className="absolute inset-y-0 border-r border-background text-center text-[11px] font-bold leading-7 text-white" style={{ left: `${left}%`, width: `${w}%`, background: `hsl(${(46 + i * 47) % 360} 55% 42%)` }}>{r[1]}</span>; })}
+        {pos.map((r, i) => { const left = (x / max) * 100, w = (r[1] / max) * 100; x += r[1]; return <span key={r[0]} title={`${r[0]} ${r[1]}`} className="absolute inset-y-0 border-r border-background text-center text-[11px] font-bold leading-7 text-white" style={{ left: `${left}%`, width: `${w}%`, background: `hsl(${(46 + i * 47) % 360} 60% 33%)` }}>{r[1]}</span>; })}
         <i className="absolute inset-y-0 w-0.5 bg-foreground" style={{ left: `${clamp((cut / max) * 100, 0, 99.5)}%` }} />
       </div>
       <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs">{pos.map((r, i) => <span key={r[0]} className="inline-flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-sm" style={{ background: `hsl(${(46 + i * 47) % 360} 55% 42%)` }} />{r[0]} {r[1]}</span>)}{neg.map((r) => <span key={r[0]} style={{ color: wordTone(RED) }}>{r[0]} {r[1]}</span>)}</div>

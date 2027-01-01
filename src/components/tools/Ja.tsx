@@ -474,7 +474,7 @@ function WatchTool() {
         {LANES.map((L, i) => { const x = (i % 3) * 120 + 2, y = Math.floor(i / 3) * 93 + 3; const v = c.days[d][L.k]; const hit = L.cut !== undefined && (L.up ? v > L.cut : v <= L.cut); const P = c.days.slice(0, until + 1); return (
           <g key={L.k}>
             <rect x={x} y={y} width={114} height={86} rx={8} className="fill-muted" stroke={hit ? hsl(352) : 'currentColor'} strokeOpacity={hit ? 1 : 0.15} strokeWidth={hit ? 2 : 1} />
-            <text x={x + 6} y={y + 14} fontSize={10.5} fill="currentColor">{L.l}</text><text x={x + 108} y={y + 14} fontSize={11} fontWeight={700} textAnchor="end" fill={hit ? hsl(352, 75, 48) : 'currentColor'}>{v.toLocaleString('en-US')}</text>
+            <text x={x + 6} y={y + 14} fontSize={10.5} fill="currentColor">{L.l}</text><text x={x + 108} y={y + 14} fontSize={11} fontWeight={700} textAnchor="end" fill={hit ? wordTone(hsl(352, 75, 48)) : 'currentColor'}>{v.toLocaleString('en-US')}</text>
             {L.cut !== undefined && <path d={`M${x + 4},${Y(L, L.cut, y)}H${x + 110}`} stroke={hsl(352)} strokeDasharray="3 3" strokeOpacity={0.7} />}
             <path d={P.map((q, j) => `${j ? 'L' : 'M'}${X(j, x).toFixed(1)},${Y(L, q[L.k], y).toFixed(1)}`).join('')} fill="none" stroke={hsl(228)} strokeWidth={2} />
             <circle cx={X(d, x)} cy={Y(L, v, y)} r={3.4} fill={hit ? hsl(352) : hsl(228)} />
@@ -498,7 +498,7 @@ function Bar({ label, v, lo, hi, cut, up, unit, hit, log = false }: { label: str
   return (
     <svg viewBox="0 0 360 40" className="h-auto w-full" role="img" aria-label={`${label} ${v} ${unit}, ${hit ? 'counts' : 'does not count'}`}>
       <title>{`${label} ${v} ${unit}, ${hit ? 'counts' : 'does not count'}`}</title>
-      <text x={10} y={12} fontSize={11.5} fontWeight={600} fill="currentColor">{label}</text><text x={350} y={12} fontSize={11.5} textAnchor="end" fontWeight={700} fill={hit ? hsl(352, 75, 48) : 'currentColor'}>{`${v.toLocaleString('en-US')} ${unit}${hit ? ' ✓' : ''}`}</text>
+      <text x={10} y={12} fontSize={11.5} fontWeight={600} fill="currentColor">{label}</text><text x={350} y={12} fontSize={11.5} textAnchor="end" fontWeight={700} fill={hit ? wordTone(hsl(352, 75, 48)) : 'currentColor'}>{`${v.toLocaleString('en-US')} ${unit}${hit ? ' ✓' : ''}`}</text>
       <rect x={10} y={20} width={340} height={9} rx={4} className="fill-muted" stroke="currentColor" strokeOpacity={0.15} /><rect x={up ? c : 10} y={20} width={up ? 350 - c : c - 10} height={9} rx={4} fill={hsl(352)} opacity={0.3} />
       <path d={`M${c},16V33`} stroke={hsl(352)} strokeWidth={1.5} /><circle cx={p(v)} cy={24.5} r={6} fill={hit ? hsl(352) : hsl(228)} />
     </svg>
