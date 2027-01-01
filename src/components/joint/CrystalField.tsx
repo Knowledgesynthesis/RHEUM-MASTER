@@ -35,7 +35,7 @@ export function CrystalField({ kind, seed = 1, n = 7, cells = 9, light = 'red', 
           return <path key={i} transform={T} d={`M${-L * 0.4},${-L * 0.12}L${-L * 0.05},${-L * 0.3}L${L * 0.42},${-L * 0.08}L${L * 0.2},${L * 0.26}L${-L * 0.3},${L * 0.2}Z`} fill={f} />;
         })}
       </g>
-      {axis && light === 'red' && <g stroke="#fff" strokeWidth={0.8}><path d="M30,92H70M67,90L70,92L67,94M33,90L30,92L33,94" fill="none" /><text x={50} y={90} textAnchor="middle" fontSize={4.2} fill="#fff" stroke="none">slow axis</text></g>}
+      {axis && light === 'red' && <g stroke="#fff" strokeWidth={0.8}><path d="M30,92H70M67,90L70,92L67,94M33,90L30,92L33,94" fill="none" /><text x={50} y={90} textAnchor="middle" fontSize={5.4} fill="#fff" stroke="none">slow axis</text></g>}
     </svg>
   );
 }

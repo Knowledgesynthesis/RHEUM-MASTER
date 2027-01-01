@@ -8,7 +8,7 @@ import { Trend, Key } from '@/components/care/Trend';
 import { Crowd } from '@/components/care/Crowd';
 import { useClock } from '@/lib/useClock';
 import { clamp } from '@/lib/longrun';
-import { cn } from '@/lib/utils';
+import { cn, wordTone } from '@/lib/utils';
 import { Frame, Stat } from './Frame';
 import {
   BONE, CAUSES, GAITS, HIP, MARF, SYN, SYNS, TAGS, TH, WINDOWS, amyloid, asoAt, beightonCut, bendy, boneBase, bpg, bsa, causeFit, cnoCase, cnoDoses, cnoScore, colchRange, colchStart, dnaseAt, feverYear, flow, fmfYear, gaitCase, gapMm, hipCase, hipHeight, jones, kidneyOf, kleinMm,
@@ -68,7 +68,7 @@ function Walker({ g, t, hide }: { g: Gait; t: number; hide: boolean }) {
       </g>
       <circle cx={n1(nx + Math.sin(lean) * 16)} cy={n1(ny - 15)} r={13} fill="currentColor" fillOpacity={0.75} />
       <g strokeDasharray="3 3" stroke={RED} strokeOpacity={Math.abs(c.drop) > 6 ? 0.9 : 0}><line x1={BX - 46} x2={BX + 46} y1={n1(hy)} y2={n1(hy)} /></g>
-      <g fontSize={10.5}><text x={BX - 40} y={216} textAnchor="middle" fill={BLUE}>left</text><text x={BX + 40} y={216} textAnchor="middle" fill={ORANGE}>right</text></g>
+      <g fontSize={10.5}><text x={BX - 40} y={216} textAnchor="middle" fill={wordTone(BLUE)}>left</text><text x={BX + 40} y={216} textAnchor="middle" fill={ORANGE}>right</text></g>
     </svg>
   );
 }
@@ -82,7 +82,7 @@ function GaitLab() {
         <div className="min-w-0 space-y-2">
           <Walker g={cur} t={t} hide={!open} />
           <svg viewBox="0 0 360 44" className="h-auto w-full" role="img" aria-label="Time on the ground for each foot"><title>Time on the ground for each foot over one cycle</title>
-            {(['r', 'l'] as Side[]).map((s, i) => { const y = 4 + i * 20, a = T[s].start, b = a + T[s].dur; const X = (v: number) => 60 + v * 290; return <g key={s}><text x={4} y={y + 11} fontSize={10.5} fill={s === 'r' ? ORANGE : BLUE}>{s === 'r' ? 'right' : 'left'}</text><rect x={60} y={y} width={290} height={14} rx={4} fill="currentColor" fillOpacity={0.08} /><rect x={X(a)} y={y} width={X(Math.min(1, b)) - X(a)} height={14} rx={4} fill={s === 'r' ? ORANGE : BLUE} />{b > 1 && <rect x={60} y={y} width={X(b - 1) - 60} height={14} rx={4} fill={BLUE} />}</g>; })}
+            {(['r', 'l'] as Side[]).map((s, i) => { const y = 4 + i * 20, a = T[s].start, b = a + T[s].dur; const X = (v: number) => 60 + v * 290; return <g key={s}><text x={4} y={y + 11} fontSize={10.5} fill={s === 'r' ? ORANGE : wordTone(BLUE)}>{s === 'r' ? 'right' : 'left'}</text><rect x={60} y={y} width={290} height={14} rx={4} fill="currentColor" fillOpacity={0.08} /><rect x={X(a)} y={y} width={X(Math.min(1, b)) - X(a)} height={14} rx={4} fill={s === 'r' ? ORANGE : BLUE} />{b > 1 && <rect x={60} y={y} width={X(b - 1) - 60} height={14} rx={4} fill={BLUE} />}</g>; })}
             <line x1={n1(60 + t * 290)} x2={n1(60 + t * 290)} y1={0} y2={42} stroke="currentColor" strokeWidth={1.5} />
           </svg>
           <Slider label="Speed" value={speed} min={0.1} max={1.2} step={0.1} unit=" cycles/s" onChange={setSpeed} />
@@ -116,7 +116,7 @@ function LimpByAge() {
           <Verdict tone={tags.some((t) => ['story', 'fever', 'night', 'weight'].includes(t)) ? 'stop' : 'info'} title={age < 3 ? 'Toddler' : age < 11 ? 'School-age child' : 'Adolescent'}>{ask}</Verdict>
         </div>
         <div className="min-w-0">
-          <ul className="space-y-1">{list.map(({ k, f }) => <li key={k.id}><button type="button" onClick={() => setOpen(k.id)} aria-pressed={open === k.id} className={cn('grid w-full grid-cols-[1fr_6.5rem] items-center gap-2 rounded-lg px-2 py-1 text-left text-sm transition hover:bg-muted', open === k.id && 'bg-muted font-semibold', f === 0 && 'opacity-45')}><span className="min-w-0">{k.name}{k.urgent ? <span className="text-rose-600 dark:text-rose-400"> !</span> : null}</span><span className="h-2.5 overflow-hidden rounded-full bg-muted-foreground/20"><span className="block h-full rounded-full transition-all" style={{ width: `${Math.round(f * 100)}%`, background: k.urgent ? RED : BLUE }} /></span></button></li>)}</ul>
+          <ul className="space-y-1">{list.map(({ k, f }) => <li key={k.id}><button type="button" onClick={() => setOpen(k.id)} aria-pressed={open === k.id} className={cn('grid w-full grid-cols-[1fr_6.5rem] items-center gap-2 rounded-lg px-2 py-1 text-left text-sm transition hover:bg-muted', open === k.id && 'bg-muted font-semibold', f === 0 && 'opacity-75')}><span className="min-w-0">{k.name}{k.urgent ? <span className="text-rose-600 dark:text-rose-400"> !</span> : null}</span><span className="h-2.5 overflow-hidden rounded-full bg-muted-foreground/20"><span className="block h-full rounded-full transition-all" style={{ width: `${Math.round(f * 100)}%`, background: k.urgent ? RED : BLUE }} /></span></button></li>)}</ul>
           <p className="mt-1 text-xs text-muted-foreground">! must not be missed. Tap a cause.</p>
           <div className="mt-2 rounded-xl border p-3 text-sm" aria-live="polite"><b>{O.name}.</b> {O.clue} <span className="text-muted-foreground">First test:</span> {O.test}</div>
         </div>
@@ -442,7 +442,7 @@ function CnoLadder() {
         </div>
         <div className="min-w-0 space-y-3">
           <Crowd n={100} title={`Response among 100 children`} groups={[...(first ? [{ count: first, label: 'better on an NSAID', hue: 150 }] : []), { count: second, label: 'better on step 2', hue: 212 }]} />
-          <div className={cn('grid gap-3', spine && 'grid-cols-[1fr_120px]')}><div className="min-w-0"><Trend title="Lesions on whole-body MRI over a year" x={[0, 12]} y={[0, 6]} xTicks={[0, 3, 6, 9, 12]} yTicks={[0, 2, 4, 6]} xLabel="months" yLabel="lesions on MRI (model)" now={m} series={[{ name: 'lesions', pts: Array.from({ length: 25 }, (_, i) => [i / 2, round(course(i / 2), 2)]), hue: 350 }]} marks={[{ t: 6, label: 'MRI', hue: 262 }, { t: 12, label: 'MRI', hue: 262 }]} /></div>{spine && <Vertebrae loss={loss} />}</div>
+          <div className={cn('grid gap-3', spine && 'sm:grid-cols-[1fr_120px]')}><div className="min-w-0"><Trend title="Lesions on whole-body MRI over a year" x={[0, 12]} y={[0, 6]} xTicks={[0, 3, 6, 9, 12]} yTicks={[0, 2, 4, 6]} xLabel="months" yLabel="lesions on MRI (model)" now={m} series={[{ name: 'lesions', pts: Array.from({ length: 25 }, (_, i) => [i / 2, round(course(i / 2), 2)]), hue: 350 }]} marks={[{ t: 6, label: 'MRI', hue: 262 }, { t: 12, label: 'MRI', hue: 262 }]} /></div>{spine && <Vertebrae loss={loss} />}</div>
           <Slider label="Month" value={m} min={0} max={12} unit=" months" onChange={setM} />
           <Verdict tone={spine && !step ? 'stop' : 'info'} title={spine ? (step ? 'Spine covered' : 'The vertebra is losing height') : on2 ? 'Judge at 3 months, scan at 6 and 12' : 'Most start here'}>{spine ? (step ? 'Pain is a poor guide. Repeat the spine MRI at 6 and 12 months even if the child feels well.' : '13 of 100 Colorado children had lost vertebral height. Start step 2 now.') : 'In Würzburg lesions fell from 5.0 to 2.25 in a year. Half of the children who did well on an NSAID had relapsed by 2 years in Dresden: keep the phone number handy.'}</Verdict>
         </div>

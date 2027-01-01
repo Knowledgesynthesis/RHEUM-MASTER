@@ -11,7 +11,7 @@ import { BodyMap } from '@/components/skin/BodyMap';
 import { Hep2 } from '@/components/joint/Hep2';
 import { useClock } from '@/lib/useClock';
 import { TONES, lesionColor, rng } from '@/lib/skin';
-import { cn } from '@/lib/utils';
+import { cn, ink } from '@/lib/utils';
 import { Frame, Stat } from './Frame';
 import { Sorter } from './Kit';
 import {
@@ -275,7 +275,7 @@ function SkinTool() {
       <div className="grid gap-4 md:grid-cols-2">
         <svg viewBox="80 0 200 290" className="mx-auto h-auto w-full max-w-[300px]" role="group" aria-label="Body with 17 skin areas">
           <title>Body with 17 skin areas</title>
-          {AREAS.map((a) => { const [x, y, w, h, r] = AREA_BOX[a]; const v = m[a] ?? 0; return <g key={a} {...tap(() => bump(a))} aria-label={`${areaName(a)}: ${v}, ${GRADE[v]}`}><rect x={x} y={y} width={w} height={h} rx={r} fill={v ? `hsl(178 ${40 + v * 15}% ${62 - v * 11}%)` : 'hsl(var(--muted))'} stroke={a === last ? 'hsl(var(--primary))' : 'currentColor'} strokeOpacity={a === last ? 1 : 0.35} strokeWidth={a === last ? 2.2 : 1} /><text x={x + w / 2} y={y + h / 2 + 4} fontSize={11.5} fontWeight={700} textAnchor="middle" fill={v > 1 ? 'hsl(0 0% 100%)' : v ? 'hsl(178 60% 14%)' : 'currentColor'}>{v}</text></g>; })}
+          {AREAS.map((a) => { const [x, y, w, h, r] = AREA_BOX[a]; const v = m[a] ?? 0; return <g key={a} {...tap(() => bump(a))} aria-label={`${areaName(a)}: ${v}, ${GRADE[v]}`}><rect x={x} y={y} width={w} height={h} rx={r} fill={v ? `hsl(178 ${40 + v * 15}% ${62 - v * 11}%)` : 'hsl(var(--muted))'} stroke={a === last ? 'hsl(var(--primary))' : 'currentColor'} strokeOpacity={a === last ? 1 : 0.35} strokeWidth={a === last ? 2.2 : 1} /><text x={x + w / 2} y={y + h / 2 + 4} fontSize={11.5} fontWeight={700} textAnchor="middle" fill={v ? ink(178, 40 + v * 15, 62 - v * 11) : 'currentColor'}>{v}</text></g>; })}
           <text x={84} y={14} fontSize={10} fill="currentColor">right</text><text x={276} y={14} fontSize={10} textAnchor="end" fill="currentColor">left</text>
         </svg>
         <div className="space-y-3">
@@ -392,7 +392,7 @@ function DryPic({ strip, cup, stain, seed }: { strip: number; cup: number; stain
       {dots.slice(0, Math.round(stain * 4)).map(([x, y], i) => <circle key={i} cx={x.toFixed(1)} cy={y.toFixed(1)} r={2} fill="hsl(75 85% 45%)" stroke="hsl(85 70% 25%)" strokeWidth={0.5} />)}
       <text x={180} y={158} fontSize={11} textAnchor="middle" fill="currentColor">{`staining score ${stain} of 12`}</text><text x={180} y={173} fontSize={10.5} textAnchor="middle" className="text-muted-foreground" fill="currentColor">abnormal: 5 or more</text>
       <path d={`M${272 + (150 - lv) * 0.02},${180 - lv}H${336 - (150 - lv) * 0.02}L332,180H280Z`} fill="hsl(200 60% 78%)" /><path d="M268,60L279,182H333L344,60" fill="none" stroke="currentColor" strokeWidth={2} />
-      {[1, 2, 3, 4, 5, 6].map((m) => <g key={m}><path d={`M276,${180 - m * 15}h10`} stroke="currentColor" strokeOpacity={0.7} /><text x={290} y={184 - m * 15} fontSize={10.5} fill="currentColor">{m === 6 ? '6 mL' : m}</text></g>)}
+      {[1, 2, 3, 4, 5, 6].map((m) => <g key={m}><path d={`M276,${180 - m * 15}h10`} stroke="currentColor" strokeOpacity={0.7} /><text x={290} y={184 - m * 15} fontSize={10.5} fill={m * 15 <= lv ? 'hsl(200 60% 12%)' : 'currentColor'}>{m === 6 ? '6 mL' : m}</text></g>)}
       <path d="M270,157.500H342" stroke={hsl(352)} strokeWidth={1.6} strokeDasharray="4 3" /><text x={306} y={197} fontSize={10.5} textAnchor="middle" fill="currentColor">after 15 minutes</text>
       <text x={41} y={204} fontSize={10.5} textAnchor="middle" fill="currentColor">5 minutes</text>
     </svg>

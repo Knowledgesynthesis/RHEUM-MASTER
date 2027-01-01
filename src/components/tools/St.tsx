@@ -10,7 +10,7 @@ import { JointKey, JointMap } from '@/components/joint/JointMap';
 import { CrystalField } from '@/components/joint/CrystalField';
 import { pathOf } from '@/lib/plot';
 import { JOINT, type Marks } from '@/lib/joints';
-import { cn } from '@/lib/utils';
+import { cn, wordTone } from '@/lib/utils';
 import { Frame, Stat } from './Frame';
 import {
   ACTS, AGES, CAIRD, CLUE_DX, DX, FL, LUMP, LUMPS, KOCHER, LUHM_LR, PGALS, REGION, SHOT, TUBE, TUBES, arcPt, bandOf, cefazolin, clamp, countLR, dayPain, dropsOf, fluidPt, galsHits, galsKid, germs, hotPt, kidDose, lightUp, lumpOf, lymeDose, lymePlan, matrixLoss, patient, pmnLR, post, pour, press, rankDx, review, round, spanText, stiffMin, vanco,
@@ -206,7 +206,7 @@ function ArcView({ reg, full, a, p, mode }: { reg: Reg; full: number; a: number;
       <path d={arc(full, 104)} fill="none" stroke="currentColor" strokeOpacity={0.18} strokeWidth={10} /><path d={arc(p, 104)} fill="none" stroke={BLUE} strokeWidth={6} /><path d={arc(a, 90)} fill="none" stroke={AMBER} strokeWidth={6} />
       <rect x={cx - 20} y={14} width={40} height={102} rx={18} className="fill-muted" stroke="currentColor" strokeOpacity={0.4} />
       <line x1={cx} y1={cy} x2={x} y2={y} stroke="hsl(24 45% 62%)" strokeWidth={22} strokeLinecap="round" /><circle cx={cx} cy={cy} r={9} fill={BONE} stroke={BONE_L} strokeWidth={2} />
-      <g fontSize={11} fill="currentColor"><text x={268} y={26}>usual {full}°</text><text x={268} y={44} fill={BLUE}>you move it {p}°</text><text x={268} y={62} fill={AMBER}>they move it {a}°</text></g>
+      <g fontSize={11} fill="currentColor"><text x={268} y={26}>usual {full}°</text><text x={268} y={44} fill={wordTone(BLUE)}>you move it {p}°</text><text x={268} y={62} fill={wordTone(AMBER)}>they move it {a}°</text></g>
     </svg>
   );
 }

@@ -13,7 +13,7 @@ import { CRYSTAL, type CrystalKind } from '@/lib/micro';
 import { JOINT, one } from '@/lib/joints';
 import { rng } from '@/lib/skin';
 import { useClock } from '@/lib/useClock';
-import { cn } from '@/lib/utils';
+import { cn, wordTone } from '@/lib/utils';
 import { Frame, Stat } from './Frame';
 import {
   ANC, CAUSE, GOUT0, SAT, WHY, activeMP, badHours, band7, cellLR, clamp, climb, colorWord, drop, flarePt, flows, holdInfected, judge, lead, loadAfter, meltMonths, meltSpeed, pain, post, round, score2015, score7, scoreCppd, screen, settle, startCap, startDose, swarm, umol, workPt, youngPt,
@@ -79,7 +79,7 @@ function GoutNight() {
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="min-w-0 space-y-2">
           <ToeJoint n={n} heat={clamp(p / 9.6, 0, 1)} shed={t === 0 ? 0 : t < 48 ? 14 : t < 160 ? 8 : 3} title={`Big toe joint in section at hour ${t}: ${n} white cells drawn, pain ${round(p, 1)} of 10`} />
-          <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground"><span><b style={{ color: GOLD }}>gold</b> urate needles</span><span><b style={{ color: 'hsl(262 55% 58%)' }}>violet</b> macrophage</span><span><b style={{ color: 'hsl(330 55% 55%)' }}>pink</b> neutrophil</span><span><b style={{ color: 'hsl(204 60% 50%)' }}>blue</b> cartilage</span></div>
+          <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground"><span><b style={{ color: wordTone(GOLD) }}>gold</b> urate needles</span><span><b style={{ color: wordTone('hsl(262 55% 58%)') }}>violet</b> macrophage</span><span><b style={{ color: wordTone('hsl(330 55% 55%)') }}>pink</b> neutrophil</span><span><b style={{ color: wordTone('hsl(204 60% 50%)') }}>blue</b> cartilage</span></div>
           <Slider label="Time since the first pain" value={t} min={0} max={336} unit=" h" onChange={(v) => { c.reset(); setH(v); }} hint={`Day ${Math.floor(t / 24) + 1}`} />
           <PlayBar c={c} label="Play 14 days" />
           <p className="text-sm" aria-live="polite">{say}</p>
@@ -144,7 +144,7 @@ function FlareChoice() {
       </div>
       {q.guess && <div className="mt-3 space-y-2">
         <Verdict tone={good === 'ok' ? 'ok' : good === 'warn' ? 'warn' : 'stop'} title={good === 'ok' ? 'A good choice' : good === 'warn' ? 'Possible, with a price' : 'Not for this person'}>{j[q.guess].why}</Verdict>
-        <ul className="space-y-1 text-sm">{OPTS.filter((o) => o.v !== q.guess).map((o) => <li key={o.v}><b style={{ color: j[o.v].light === 'ok' ? GREEN : j[o.v].light === 'stop' ? RED : AMBER }}>{j[o.v].light === 'ok' ? 'Good' : j[o.v].light === 'stop' ? 'No' : 'Maybe'}: {o.l}.</b> {j[o.v].why}</li>)}</ul>
+        <ul className="space-y-1 text-sm">{OPTS.filter((o) => o.v !== q.guess).map((o) => <li key={o.v}><b style={{ color: j[o.v].light === 'ok' ? wordTone(GREEN) : j[o.v].light === 'stop' ? wordTone(RED) : wordTone(AMBER) }}>{j[o.v].light === 'ok' ? 'Good' : j[o.v].light === 'stop' ? 'No' : 'Maybe'}: {o.l}.</b> {j[o.v].why}</li>)}</ul>
         <p className="text-sm text-muted-foreground">For all of them: ice, keep any urate drug going, and plan the talk on <Go id="gout-urate">urate lowering</Go>.</p>
       </div>}
       <div className="mt-3"><Next onClick={q.next} /></div>
@@ -161,7 +161,7 @@ const Bar = ({ rows, max, cut, total, unit }: { rows: [string, number][]; max: n
         {pos.map((r, i) => { const left = (x / max) * 100, w = (r[1] / max) * 100; x += r[1]; return <span key={r[0]} title={`${r[0]} ${r[1]}`} className="absolute inset-y-0 border-r border-background text-center text-[11px] font-bold leading-7 text-white" style={{ left: `${left}%`, width: `${w}%`, background: `hsl(${(46 + i * 47) % 360} 55% 42%)` }}>{r[1]}</span>; })}
         <i className="absolute inset-y-0 w-0.5 bg-foreground" style={{ left: `${clamp((cut / max) * 100, 0, 99.5)}%` }} />
       </div>
-      <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs">{pos.map((r, i) => <span key={r[0]} className="inline-flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-sm" style={{ background: `hsl(${(46 + i * 47) % 360} 55% 42%)` }} />{r[0]} {r[1]}</span>)}{neg.map((r) => <span key={r[0]} style={{ color: RED }}>{r[0]} {r[1]}</span>)}</div>
+      <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs">{pos.map((r, i) => <span key={r[0]} className="inline-flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-sm" style={{ background: `hsl(${(46 + i * 47) % 360} 55% 42%)` }} />{r[0]} {r[1]}</span>)}{neg.map((r) => <span key={r[0]} style={{ color: wordTone(RED) }}>{r[0]} {r[1]}</span>)}</div>
       <div className="mt-1 text-sm">Total <b className="tabular-nums">{total}</b>, black line at {unit}</div>
     </div>
   );
@@ -207,8 +207,8 @@ function TankArt({ su, load, f, title }: { su: number; load: number; f: ReturnTy
         <rect x={110} y={y(su)} width={140} height={bot - y(su)} fill={su > SAT ? 'hsl(38 85% 55%)' : 'hsl(200 70% 58%)'} opacity={0.5} />
         <path d={`M110,${top - 6}V${bot}H250V${top - 6}`} fill="none" stroke="currentColor" strokeOpacity={0.6} strokeWidth={2.5} />
         <g stroke={GOLD} strokeWidth={2} strokeLinecap="round">{needles.slice(0, n).map((q, i) => <line key={i} x1={q.x - 7} x2={q.x + 7} y1={q.y} y2={q.y} transform={`rotate(${q.a.toFixed(0)} ${q.x.toFixed(1)} ${q.y.toFixed(1)})`} />)}</g>
-        <path d={`M104,${y(6.8)}H256`} stroke={RED} strokeWidth={1.8} strokeDasharray="5 3" /><text x={100} y={y(6.8) - 1} textAnchor="end" fill={RED}>6.8 crystals</text>
-        <path d={`M104,${y(6)}H256`} stroke={GREEN} strokeWidth={1.8} strokeDasharray="2 3" /><text x={100} y={y(6) + 12} textAnchor="end" fill={GREEN}>6 target</text>
+        <path d={`M104,${y(6.8)}H256`} stroke={RED} strokeWidth={1.8} strokeDasharray="5 3" /><text x={100} y={y(6.8) - 1} textAnchor="end" fill={wordTone(RED)}>6.8 crystals</text>
+        <path d={`M104,${y(6)}H256`} stroke={GREEN} strokeWidth={1.8} strokeDasharray="2 3" /><text x={100} y={y(6) + 12} textAnchor="end" fill={wordTone(GREEN)}>6 target</text>
         <text x={180} y={Math.max(top + 14, y(su) + 16)} textAnchor="middle" fontWeight={700} fontSize={14}>{round(su, 1)} mg/dL</text>
         <path d="M250,176H300" stroke={BLUE} strokeWidth={w(f.kidney)} opacity={0.75} fill="none" /><text x={304} y={172}>kidney</text><text x={304} y={186} fontWeight={700}>{Math.round(f.kidney)} mg</text>
         <path d="M250,200Q276,200 276,238" stroke="hsl(330 45% 52%)" strokeWidth={w(f.gut)} opacity={0.75} fill="none" /><text x={294} y={236}>gut <tspan fontWeight={700}>{Math.round(f.gut)} mg</tspan></text>
@@ -263,7 +263,7 @@ function UrateClimb() {
         </div>
         <div className="min-w-0 space-y-2">
           <Trend title="Urate at each visit" x={[0, 12]} y={[2, 12]} xTicks={[0, 2, 4, 6, 8, 10, 12]} yTicks={[2, 4, 6, 8, 10, 12]} xLabel="month" yLabel="urate, mg/dL" band={{ lo: 2, hi: 6, label: 'target' }} series={[{ name: 'urate', pts: [[0, p.base], ...out.map((v) => [v.month, v.su] as [number, number])], hue: 34, dots: true }]} />
-          <div className="flex h-16 items-end gap-1" role="img" aria-label="Dose and flares at each visit">{Array.from({ length: 12 }, (_, i) => out[i]).map((v, i) => <div key={i} className="flex min-w-0 flex-1 flex-col items-center justify-end text-[10px] leading-tight"><span style={{ color: RED }}>{v ? '●'.repeat(v.flares) : ''}</span><span className="w-full rounded-t" style={{ height: v ? 4 + v.mg / 20 : 1, background: v ? (v.cover ? BLUE : 'hsl(220 10% 60%)') : 'hsl(220 10% 60% / .3)' }} /><span className="text-muted-foreground">{v ? v.mg : ''}</span></div>)}</div>
+          <div className="flex h-16 items-end gap-1" role="img" aria-label="Dose and flares at each visit">{Array.from({ length: 12 }, (_, i) => out[i]).map((v, i) => <div key={i} className="flex min-w-0 flex-1 flex-col items-center justify-end text-[10px] leading-tight"><span style={{ color: wordTone(RED) }}>{v ? '●'.repeat(v.flares) : ''}</span><span className="w-full rounded-t" style={{ height: v ? 4 + v.mg / 20 : 1, background: v ? (v.cover ? BLUE : 'hsl(220 10% 60%)') : 'hsl(220 10% 60% / .3)' }} /><span className="text-muted-foreground">{v ? v.mg : ''}</span></div>)}</div>
           <p className="text-xs text-muted-foreground">Bars: dose in mg (blue with cover, gray without). Red dots: flares in that month.</p>
         </div>
       </div>
@@ -373,7 +373,7 @@ function KneeFilm({ calc, spur, onPick, ring }: { calc?: string; spur: boolean; 
       </g>
       <circle cx={130} cy={72} r={24} fill={BONE} opacity={0.35} stroke={EDGE} strokeOpacity={0.5} />
       {(calc === 'left' || calc === 'both') && <path d="M70,133Q88,131 108,134" {...line} />}{(calc === 'right' || calc === 'both') && <path d="M152,134Q174,131 192,133" {...line} />}
-      <g fill="#cbd5e1" fontSize={11}><text x={8} y={16}>right knee</text><text x={252} y={250} textAnchor="end">outer side: small bone</text></g>
+      <g fill="#e2e8f0" fontSize={11} stroke="#0b1220" strokeWidth={3} paintOrder="stroke"><text x={8} y={16}>right knee</text><text x={252} y={250} textAnchor="end">outer side: small bone</text></g>
       <Zone x={86} y={133} rx={27} ry={15} name="joint space, viewer left" on={ring === 'left'} onPick={() => onPick('left')} /><Zone x={174} y={133} rx={27} ry={15} name="joint space, viewer right" on={ring === 'right'} onPick={() => onPick('right')} /><Zone x={130} y={70} rx={28} ry={26} name="kneecap" on={ring === 'cap'} onPick={() => onPick('cap')} />
     </svg>
   );
@@ -461,7 +461,7 @@ function CppdWorkup() {
         <div className="min-w-0 space-y-3">
           <p className="text-sm"><b>{p.age}-year-old {p.sex}</b> with proved CPP crystals in a swollen joint.</p>
           <div className="space-y-1.5">{p.labs.map((l) => { const lo = l.lo - (l.hi - l.lo), hi = l.hi + (l.hi - l.lo); const x = clamp(((l.v - lo) / (hi - lo)) * 100, 1, 99); const off = l.v < l.lo || l.v > l.hi; return (
-            <div key={l.name} className="grid grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_auto] items-center gap-2 text-xs sm:text-sm"><span>{l.name}</span><span className="relative h-2.5 rounded-full bg-muted"><i className="absolute inset-y-0 rounded-full bg-emerald-500/40" style={{ left: '33.3%', right: '33.3%' }} /><i className="absolute -top-0.5 h-3.5 w-1.5 rounded bg-foreground" style={{ left: `calc(${x}% - 3px)` }} /></span><b className="w-[5.5rem] text-right tabular-nums" style={{ color: done && off ? RED : undefined }}>{l.v} {l.unit}</b></div>); })}</div>
+            <div key={l.name} className="grid grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_auto] items-center gap-2 text-xs sm:text-sm"><span>{l.name}</span><span className="relative h-2.5 rounded-full bg-muted"><i className="absolute inset-y-0 rounded-full bg-emerald-500/40" style={{ left: '33.3%', right: '33.3%' }} /><i className="absolute -top-0.5 h-3.5 w-1.5 rounded bg-foreground" style={{ left: `calc(${x}% - 3px)` }} /></span><b className="w-[5.5rem] text-right tabular-nums" style={{ color: done && off ? wordTone(RED) : undefined }}>{l.v} {l.unit}</b></div>); })}</div>
           <Guess q={q} ask="Most likely cause" right={p.cause} options={CAUSES.map((v) => ({ v, l: CAUSE[v].name }))} />
           {done && <Verdict tone={q.guess === p.cause ? 'ok' : 'warn'} title={c.name}>The clue: {c.sign}. {c.next}</Verdict>}
           <Next onClick={q.next} />
@@ -486,7 +486,7 @@ function CppdPoints() {
       <Presets<Partial<CP>> onPick={(v) => setC({ ...CP0, ...v })} items={[{ l: 'Knee flares, line on film', v: {} }, { l: 'Hot wrist, once', v: { age: 82, episodes: 1, marks: one(['wrist'], 'l', 'tender') } }, { l: 'Iron and hooks, 47', v: { age: 47, episodes: 0, persist: true, metabolic: true, wear: 'mcp', marks: { ...one(['wrist'], 'r'), ...one(['wrist', 'knee'], 'l', 'swollen') } } }, { l: 'Big toe only', v: { age: 63, marks: one(['mtp1'], 'r', 'tender'), scan: 'scan' } }]} />
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="min-w-0 space-y-2"><JointMap marks={c.marks} only={CPJ} title="Attacks and calcium by joint" onPick={(id) => set({ marks: cycle(c.marks, id) })} />
-          <div className="flex flex-wrap justify-center gap-x-4 text-xs text-muted-foreground"><span><b style={{ color: 'hsl(28 90% 48%)' }}>ring</b> typical attack</span><span><b style={{ color: 'hsl(204 80% 46%)' }}>blue</b> calcium only</span><span><b style={{ color: 'hsl(352 78% 54%)' }}>red with ring</b> both</span></div></div>
+          <div className="flex flex-wrap justify-center gap-x-4 text-xs text-muted-foreground"><span><b style={{ color: wordTone('hsl(28 90% 48%)') }}>ring</b> typical attack</span><span><b style={{ color: wordTone('hsl(204 80% 46%)') }}>blue</b> calcium only</span><span><b style={{ color: wordTone('hsl(352 78% 54%)') }}>red with ring</b> both</span></div></div>
         <div className="min-w-0 space-y-2">
           <Slider label="Age when it began" value={c.age} min={20} max={95} onChange={(v) => set({ age: v })} />
           <Segmented label="Typical attacks" value={String(c.episodes)} onChange={(v) => set({ episodes: Number(v) as 0 | 1 | 2 })} options={[{ v: '0', l: 'None' }, { v: '1', l: 'One' }, { v: '2', l: 'More' }]} />
@@ -550,8 +550,8 @@ function AzaAllo() {
             <path d="M82,100H112" stroke="hsl(212 75% 52%)" strokeWidth={Math.max(1.2, 30 * share)} opacity={0.6} /><rect x={112} y={80} width={52} height={40} rx={10} fill="hsl(212 75% 52%)" fillOpacity={0.2} stroke="hsl(212 75% 45%)" /><text x={138} y={104} textAnchor="middle" fontWeight={700}>6-MP</text>
             <path d="M164,92Q210,90 222,40" fill="none" stroke={block === 'none' ? 'hsl(150 55% 42%)' : 'hsl(220 10% 60%)'} strokeWidth={w(xo)} opacity={0.65} /><path d="M164,100H250" fill="none" stroke="hsl(262 50% 58%)" strokeWidth={w(1)} opacity={0.65} /><path d="M164,108Q210,112 216,164" fill="none" stroke={RED} strokeWidth={w(1)} opacity={0.75} />
             <text x={354} y={24} textAnchor="end" fontWeight={700}>xanthine oxidase</text><text x={354} y={38} textAnchor="end">harmless waste</text><text x={354} y={96} textAnchor="end">TPMT</text><text x={354} y={110} textAnchor="end">methyl products</text>
-            {block !== 'none' && <g><rect x={176} y={48} width={90} height={18} rx={5} fill="hsl(var(--card))" stroke={RED} strokeWidth={1.8} /><text x={221} y={61} textAnchor="middle" fill={RED} fontWeight={700}>{block === 'allo' ? 'allopurinol' : 'febuxostat'}</text></g>}
-            <text x={6} y={176} fontWeight={700}>active products</text><text x={6} y={194} fontSize={16} fontWeight={700} fill={hot ? RED : GREEN}>{round(act, 1)} x usual</text>
+            {block !== 'none' && <g><rect x={176} y={48} width={90} height={18} rx={5} fill="hsl(var(--card))" stroke={RED} strokeWidth={1.8} /><text x={221} y={61} textAnchor="middle" fill={wordTone(RED)} fontWeight={700}>{block === 'allo' ? 'allopurinol' : 'febuxostat'}</text></g>}
+            <text x={6} y={176} fontWeight={700}>active products</text><text x={6} y={194} fontSize={16} fontWeight={700} fill={hot ? wordTone(RED) : wordTone(GREEN)}>{round(act, 1)} x usual</text>
             <path d="M110,168Q230,150 350,168V226Q230,238 110,226Z" fill="hsl(352 60% 70%)" fillOpacity={0.35} stroke="hsl(42 40% 60%)" strokeWidth={4} /><text x={230} y={182} textAnchor="middle">bone marrow</text>
             {Array.from({ length: 14 }, (_, i) => <g key={i} opacity={i < cells ? 1 : 0.18}><circle cx={132 + (i % 7) * 32} cy={198 + Math.floor(i / 7) * 19} r={7} fill="hsl(330 60% 82%)" stroke="hsl(330 45% 48%)" /><circle cx={132 + (i % 7) * 32} cy={198 + Math.floor(i / 7) * 19} r={3} fill="hsl(290 45% 40%)" /></g>)}
           </g>

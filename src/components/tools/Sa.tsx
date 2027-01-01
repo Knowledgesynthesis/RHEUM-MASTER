@@ -9,7 +9,7 @@ import { pathOf } from '@/lib/plot';
 import { Trend, Key } from '@/components/care/Trend';
 import { Crowd } from '@/components/care/Crowd';
 import { useClock } from '@/lib/useClock';
-import { cn } from '@/lib/utils';
+import { cn, wordTone } from '@/lib/utils';
 import { Frame, Stat } from './Frame';
 import {
   ACTS, BANDS, BRIDGE, CLUE, CLUES, DRUGS, FALL, NSAIDS, PATS, PATTERNS, TRIALS, asdasBand, asdasCrp, b27Table, bendShape, bridgeCase, bridges, clamp, climb, cordLeft, damage, edemaCase, edemaCount, filmCase, fits, kyphosis, minutes, mnyMet, nightCase, nnt, nsaidYear, painAt, person, phaseOf, round, schoberScore, siJoint, spineShape, tape, visit,
@@ -156,7 +156,7 @@ function BackPainOdds() {
               <div className="min-w-0 text-sm"><span className="font-medium">{c.name}</span>{c.test && <span className="ml-1 text-xs text-muted-foreground">test</span>}</div>
               {build ? <div className="flex shrink-0 gap-1">{(['yes', 'no'] as Ans[]).map((x) => <button key={x} type="button" aria-label={`${c.name}: ${x}`} aria-pressed={v === x} onClick={() => set(c.id, x)} className={cn('rounded-md border px-2 py-0.5 text-xs font-medium', v === x ? (x === 'yes' ? 'border-emerald-600 bg-emerald-500/20' : 'border-rose-500 bg-rose-500/20') : 'hover:bg-muted')}>{x}</button>)}</div>
                 : v === 'none' ? <button type="button" disabled={!!said} aria-label={`Ask: ${c.name}`} onClick={() => setAsked((l) => [...l, c.id])} className="shrink-0 rounded-md border px-2 py-0.5 text-xs font-medium hover:bg-muted disabled:opacity-50">{c.test ? 'Test' : 'Ask'}</button>
-                  : <span className="shrink-0 text-xs font-bold" style={{ color: v === 'yes' ? GREEN : RED }}>{v}</span>}
+                  : <span className="shrink-0 text-xs font-bold" style={{ color: v === 'yes' ? wordTone(GREEN) : wordTone(RED) }}>{v}</span>}
             </div>
           ); })}
         </div>
@@ -448,7 +448,7 @@ function FusedFall() {
             <g key={k} transform={`translate(${bx + dx} ${by + dy}) rotate(${rot})`}><rect x={-17} y={-8} width={34} height={15} rx={2.5} fill="hsl(40 48% 80%)" stroke="hsl(35 35% 42%)" />{k < 8 && k !== 4 && <path d="M17,-6Q21,-11 18,-16" stroke="hsl(24 88% 48%)" strokeWidth={4} fill="none" strokeLinecap="round" />}<rect x={-34} y={-10} width={9} height={20.5} fill={left > 60 ? 'hsl(48 85% 62%)' : left > 25 ? 'hsl(30 85% 55%)' : RED} /></g>
           ); })}
           <g transform={`translate(${-gap * 13} ${-gap * 9})`}><ellipse cx={294} cy={62} rx={30} ry={26} transform="rotate(42 294 62)" fill="currentColor" fillOpacity={0.13} stroke="currentColor" strokeOpacity={0.35} /></g>
-          <path d="M132,131l14,-4l6,6l12,-5l22,6" stroke={RED} strokeWidth={2.5} fill="none" /><text x={196} y={150} fontSize={11} fill={RED}>break, C6 to C7</text>
+          <path d="M132,131l14,-4l6,6l12,-5l22,6" stroke={RED} strokeWidth={2.5} fill="none" /><text x={196} y={150} fontSize={11} fill={wordTone(RED)}>break, C6 to C7</text>
           <text x={14} y={22} fontSize={11} fill="currentColor">nerve function</text><rect x={14} y={28} width={130} height={12} rx={6} fill="currentColor" fillOpacity={0.12} /><rect x={14} y={28} width={1.3 * left} height={12} rx={6} fill={left > 60 ? GREEN : left > 25 ? AMBER : RED} /><text x={150} y={38} fontSize={11} fontWeight={700} fill="currentColor">{left}%</text>
           <text x={346} y={222} fontSize={11} textAnchor="end" fill="currentColor">{minutes(all)} min since arrival</text>
         </svg>
@@ -462,7 +462,7 @@ function FusedFall() {
           ) : (
             <>
               <Verdict tone={left > 80 ? 'ok' : left > 40 ? 'warn' : 'stop'} title={left > 80 ? 'He walks out on a stick' : left > 40 ? 'He lives, with weak hands' : 'The cord is badly hurt'}>{left === 100 ? 'Usual posture, CT, whole spine, early MRI, and a warned anesthesiologist: every step counted.' : 'Look back at the steps marked red. In the published series 14 of 100 got worse after arrival and 18 of 100 died within 3 months.'}</Verdict>
-              <ul className="space-y-1 text-sm">{picks.map((p, k) => <li key={k}><b style={{ color: FALL[k].opts[p]?.ok ? GREEN : RED }}>{FALL[k].opts[p]?.ok ? 'Right' : 'Costly'}</b> {FALL[k].at}: {FALL[k].opts[p]?.t}</li>)}</ul>
+              <ul className="space-y-1 text-sm">{picks.map((p, k) => <li key={k}><b style={{ color: FALL[k].opts[p]?.ok ? wordTone(GREEN) : wordTone(RED) }}>{FALL[k].opts[p]?.ok ? 'Right' : 'Costly'}</b> {FALL[k].at}: {FALL[k].opts[p]?.t}</li>)}</ul>
               <Button variant="outline" onClick={() => { setPicks([]); setCur(null); }}><RotateCcw className="h-4 w-4" /> Play it again</Button>
             </>
           )}
@@ -510,9 +510,9 @@ function WhichBiologic() {
       </div>
       <div className="space-y-1.5" aria-live="polite">
         {list.map(({ d, f }) => { const t = n.nr ? d.nr : d.r; const bad = f.score < 1; return (
-          <button key={d.id} type="button" aria-pressed={pick === d.id} onClick={() => setPick(d.id)} className={cn('block w-full rounded-xl border p-2 text-left transition', pick === d.id ? 'border-primary bg-primary/10' : 'hover:bg-muted', bad && 'opacity-60')}>
-            <div className="flex flex-wrap items-center justify-between gap-x-2"><span className="text-sm font-semibold">{d.name} <span className="font-normal text-muted-foreground">{d.cls}</span></span><span className="text-xs font-bold" style={{ color: bad ? RED : f.score === best ? GREEN : AMBER }}>{bad ? 'poor choice' : f.score === best ? 'best fit' : 'possible'}</span></div>
-            <div className="mt-1 grid grid-cols-[1fr_auto] items-center gap-2">
+          <button key={d.id} type="button" aria-pressed={pick === d.id} onClick={() => setPick(d.id)} className={cn('block w-full rounded-xl border p-2 text-left transition', pick === d.id ? 'border-primary bg-primary/10' : 'hover:bg-muted', bad && 'opacity-90')}>
+            <div className="flex flex-wrap items-center justify-between gap-x-2"><span className="text-sm font-semibold">{d.name} <span className="font-normal text-muted-foreground">{d.cls}</span></span><span className="text-xs font-bold" style={{ color: wordTone(bad ? RED : f.score === best ? GREEN : AMBER) }}>{bad ? 'poor choice' : f.score === best ? 'best fit' : 'possible'}</span></div>
+            <div className="mt-1 grid items-center gap-2 sm:grid-cols-[1fr_auto]">
               <svg viewBox="0 0 200 14" className="h-auto w-full" role="img" aria-label={t ? `${t[0]} of 100 respond, placebo ${t[1]}` : 'no figure checked here'}><rect width={200} height={14} rx={4} fill="currentColor" fillOpacity={0.08} />{t && <><rect width={t[1] * 3.2} height={14} rx={4} fill="currentColor" fillOpacity={0.35} /><rect x={t[1] * 3.2} width={(t[0] - t[1]) * 3.2} height={14} fill={BLUE} /></>}<text x={t ? t[0] * 3.2 + 4 : 6} y={11} fontSize={10} fill="currentColor">{t ? `${t[0]}${t[0] < 50 ? ` v ${t[1]}` : ''}` : n.nr ? 'not shown here' : 'no figure here'}</text></svg>
               <span className="flex gap-1 text-[11px]">{([['eye', d.eye], ['gut', d.gut], ['skin', d.skin]] as [string, number][]).map(([k, s]) => { const m = MARK[String(s)]; return <span key={k} title={`${k}: ${m.t}`} className="rounded px-1 py-0.5" style={{ background: `hsl(${m.hue} 65% 50% / .22)` }}>{k} {m.s}</span>; })}</span>
             </div>

@@ -10,7 +10,7 @@ import { JointMap } from '@/components/joint/JointMap';
 import { JointFilm } from '@/components/joint/HandFilm';
 import type { Marks } from '@/lib/joints';
 import { useClock } from '@/lib/useClock';
-import { cn } from '@/lib/utils';
+import { cn, wordTone } from '@/lib/utils';
 import { Frame, Stat } from './Frame';
 import {
   ARCO, AREA, EFFECTS, FMDRUGS, avnCase, bmi, bonePath, fmRule, fracRatio, fraxAdj, gainAt, gainTarget, genant, gramsYear, heard, klCase, kneePain, loadSaved, nnt, plusCase, postTest, r1, revision, shoulder, shoulderCase, spineCase, sss, tier, wornAt,
@@ -158,7 +158,7 @@ function LoadTool() {
           <svg viewBox="0 0 340 196" className="h-auto w-full" role="img" aria-label="Load on the knee with each step"><title>{`Each step loads the knee with ${Math.round(s)} kg less`}</title>
             <g transform="translate(74 24) scale(.78)"><path d="M56,0L104,0Q106,40 126,66Q134,92 124,100Q100,106 90,92Q80,82 70,92Q60,106 34,100Q26,92 34,66Q54,40 56,0Z" className="fill-muted" stroke="currentColor" strokeOpacity={0.5} /><path d="M32,118Q80,126 128,118Q128,140 114,152Q104,172 102,206H58Q56,172 46,152Q32,140 32,118Z" className="fill-muted" stroke="currentColor" strokeOpacity={0.5} /><path d="M34,103Q80,112 126,103M33,115Q80,122 127,115" stroke={hsl(204)} strokeWidth={4} fill="none" /></g>
             <path d={`M${136 - a / 4},2H${136 + a / 4}V${14}H${136 + a / 2}L136,34L${136 - a / 2},14H${136 - a / 4}Z`} fill={hsl(352)} opacity={0.85} />
-            <g fill="currentColor"><text x={338} y={40} textAnchor="end" fontSize={11}>each step</text><text x={338} y={66} textAnchor="end" fontSize={25} fontWeight={700} fill={hsl(150, 60, 42)}>{`−${Math.round(s)} kg`}</text><text x={338} y={100} textAnchor="end" fontSize={11}>this knee, one day</text><text x={338} y={124} textAnchor="end" fontSize={20} fontWeight={700} fill={hsl(150, 60, 42)}>{`−${Math.round(tons)} tonnes`}</text><text x={338} y={146} textAnchor="end" fontSize={10}>{`${(steps / 2).toLocaleString('en-US')} steps on it`}</text></g>
+            <g fill="currentColor"><text x={338} y={40} textAnchor="end" fontSize={11}>each step</text><text x={338} y={66} textAnchor="end" fontSize={25} fontWeight={700} fill={wordTone(hsl(150, 60, 42))}>{`−${Math.round(s)} kg`}</text><text x={338} y={100} textAnchor="end" fontSize={11}>this knee, one day</text><text x={338} y={124} textAnchor="end" fontSize={20} fontWeight={700} fill={wordTone(hsl(150, 60, 42))}>{`−${Math.round(tons)} tonnes`}</text><text x={338} y={146} textAnchor="end" fontSize={10}>{`${(steps / 2).toLocaleString('en-US')} steps on it`}</text></g>
           </svg>
           <div className="grid grid-cols-2 gap-2"><Stat label="BMI now" value={r1(b0)} /><Stat label="BMI after" value={r1(b1)} tone={hsl(150, 60, 42)} /></div>
         </div>
