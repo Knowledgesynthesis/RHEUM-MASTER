@@ -1,0 +1,23 @@
+import type { Domain } from './types';
+import { DOMAIN as st } from './domains/st';
+import { DOMAIN as lt } from './domains/lt';
+import { DOMAIN as ra } from './domains/ra';
+import { DOMAIN as rb } from './domains/rb';
+import { DOMAIN as sa } from './domains/sa';
+import { DOMAIN as sb } from './domains/sb';
+import { DOMAIN as la } from './domains/la';
+import { DOMAIN as lb } from './domains/lb';
+import { DOMAIN as va } from './domains/va';
+import { DOMAIN as vb } from './domains/vb';
+import { DOMAIN as vc } from './domains/vc';
+import { DOMAIN as cr } from './domains/cr';
+import { DOMAIN as ja } from './domains/ja';
+import { DOMAIN as jb } from './domains/jb';
+import { DOMAIN as ct } from './domains/ct';
+import { DOMAIN as wr } from './domains/wr';
+import { DOMAIN as dr } from './domains/dr';
+import { DOMAIN as rr } from './domains/rr';
+
+export const DOMAINS: Domain[] = [st, lt, ra, rb, sa, sb, la, lb, va, vb, vc, cr, ja, jb, ct, wr, dr, rr];
+export const ALL_SOURCES = DOMAINS.flatMap((d) => d.sources);
+export const ALL_NOT_CONFIRMED = DOMAINS.flatMap((d) => d.notConfirmed);
