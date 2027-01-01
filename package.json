@@ -1,7 +1,7 @@
 {
   "name": "rheum-master",
   "version": "1.0.0",
-  "description": "Interactive long-term care for children and adults, checked against primary sources.",
+  "description": "Interactive rheumatology for children and adults, checked against primary sources.",
   "type": "module",
   "scripts": {
     "dev": "vite",

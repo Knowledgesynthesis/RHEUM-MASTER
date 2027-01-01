@@ -13,9 +13,9 @@ export default defineConfig({
       manifest: {
         name: 'Rheum Master',
         short_name: 'Rheum Master',
-        description: 'Long-term care for children and adults: trends, targets, titration, monitoring, several conditions at once, growing up with a disease, a ten-year patient simulator, cases and questions. Checked against primary sources.',
-        theme_color: '#4338a8',
-        background_color: '#0d0b24',
+        description: 'Interactive rheumatology for children and adults: painful joints, rheumatoid arthritis, spondyloarthritis, lupus, vasculitis, gout, juvenile arthritis, drugs and their safety, and a clinic of endless undiagnosed patients. Checked against primary sources.',
+        theme_color: '#0f5670',
+        background_color: '#07161d',
         display: 'standalone',
         start_url: '/',
         icons: [

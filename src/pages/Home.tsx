@@ -11,17 +11,18 @@ import { Ring } from '@/components/ui/Ring';
 import { TopicIcon } from '@/components/ui/TopicIcon';
 
 const CHANGED: string[] = [
-  "Asthma: the world guideline (GINA) no longer treats anyone with albuterol alone. Everyone who needs treatment gets an inhaled steroid. The old app started with albuterol only.",
-  "COPD: the 2027 report puts one attack, not two, into the high-risk group, and starts group A on a LAMA. Group B gets two bronchodilators at once, not one.",
-  "Heart failure: a fluid limit under 2 liters for everyone is gone. Free drinking did as well in stable patients (FRESH-UP, 2025).",
-  "Heart failure with a low ejection fraction: four drugs, started together and raised within weeks.",
-  "Diabetes: an A1c of 8.4% needs a drug now, not after 3 months of diet. Choose it for the heart, kidney and weight, not only the sugar.",
-  "Teplizumab delays type 1 diabetes in stage 2 from age 1, and since June 2026 is used right after diagnosis at 8 to 17 years.",
-  "Sickle cell disease: hydroxyurea is offered to every child with HbSS from 9 months. Voxelotor and, in Europe, crizanlizumab have been withdrawn.",
-  "Coming off an antidepressant slowly, with therapy beside it, kept people as well as staying on it (76 trials, January 2026).",
-  "The suicide line is the 988 Suicide and Crisis Lifeline. Call, text or chat 988.",
-  "An SGLT2 inhibitor can start down to an eGFR of 20, for the kidney and the heart, with or without diabetes.",
-  "Race is out of the equations: for kidney function since 2021, for lung function since 2022.",
+  "Gout: uric acid treatment can start during the attack, with colchicine cover. The old app said to wait. A 24-hour urine test is no longer routine.",
+  "Rheumatoid factor negative but anti-CCP positive is seropositive arthritis. The old app called it seronegative.",
+  "HLA-B27 is fairly specific. What is low is the chance of disease when it is positive and nothing else fits.",
+  "Giant cell arteritis: steroids are no longer the only drug. Tocilizumab and, since 2025, upadacitinib let people come off them.",
+  "Juvenile arthritis: the May 2026 US guideline puts methotrexate or a biologic first in many joints, not an anti-inflammatory drug alone.",
+  "Lupus nephritis: three drugs from the start. Obinutuzumab joined them in 2025, and in December 2026 it was approved for lupus beyond the kidney.",
+  "Avacopan for ANCA vasculitis: the main trial paper was retracted in June 2026, and the FDA has proposed to withdraw approval. No final decision by mid-December.",
+  "Kawasaki disease: two large 2026 trials found that a steroid for every child does not protect the coronary arteries.",
+  "JAK inhibitors: in the US only after a TNF blocker, with boxed warnings. The old app listed them as a plain alternative.",
+  "Axial spondyloarthritis: daily anti-inflammatory tablets treat symptoms. They did not slow bone growth in the trial that tested it.",
+  "Osteoarthritis: a new US guideline came out in September 2026.",
+  "Sjogren disease has its first targeted drug (ianalumab, December 2026, severe disease in adults). The effect is small. Dermatomyositis has brepocitinib (August 2026).",
 ];
 
 export default function Home() {
@@ -38,10 +39,10 @@ export default function Home() {
         <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center">
           <div className="min-w-0 flex-1">
             <h1 className="text-3xl font-bold tracking-tight">Rheum Master</h1>
-            <p className="mt-2 max-w-xl text-muted-foreground">Long-term illness in children and adults, in two parts. First the six diseases: diabetes, high blood pressure, heart failure, asthma, COPD, and depression with anxiety. Then the years after the diagnosis: reading trends, raising and stopping drugs, several conditions at once, children growing up. Then try it: ten years with one patient, 20 minutes a visit. Every fact links to its source.</p>
+            <p className="mt-2 max-w-xl text-muted-foreground">Rheumatology for children and adults. Start with a painful joint, then the five great groups: rheumatoid arthritis, spondyloarthritis, lupus, vasculitis, and crystals. Then childhood disease, rarer disease, wear and pain, and the drugs. Count joints, read films, turn crystals under polarized light, then see patients in the clinic with no name on the chart. Every fact links to its source.</p>
             <div className="mt-4 flex flex-wrap gap-2">
               <Link to={`/learn/${next.id}`} className="inline-flex items-center gap-1 rounded-xl bg-primary px-4 py-2 font-medium text-primary-foreground">{overall > 0 ? 'Continue' : 'Start'}: {next.name} <ArrowRight className="h-4 w-4" /></Link>
-              <Link to="/years" className="inline-flex items-center gap-1 rounded-xl border px-4 py-2 font-medium">Live ten years</Link>
+              <Link to="/clinic" className="inline-flex items-center gap-1 rounded-xl border px-4 py-2 font-medium">See a patient</Link>
               <Link to="/practice" className="inline-flex items-center gap-1 rounded-xl border px-4 py-2 font-medium">Quiz me</Link>
             </div>
           </div>

@@ -1,20 +1,20 @@
-# Chronic Care Master
+# Rheum Master
 
-Long-term illness in children and adults, for residents, students, nurses, pharmacists, and pediatric, family and internal medicine physicians. Every threshold, dose, score, interval and trial result was checked in December 2026 against the guideline, label or paper it comes from, and every fact on the site links to its source.
+Rheumatology for children and adults, for residents, students, nurses, and internal medicine, pediatric, family and emergency physicians. Criteria, thresholds, doses and trial results were checked in December 2026 and January 2027 against the guideline, label or paper they come from, and every fact on the site links to its source.
 
-Live: https://chronic-care-master.vercel.app
+Live: https://rheum-master.vercel.app
 
 ## What is in it
 
-75 topics in 11 groups, 236 interactive tools, 524 board-style questions, 150 branching cases, 745 flashcards, over 1,000 sources, and a ten-year patient simulator.
+66 topics in 10 groups, 255 interactive tools, 460 board-style questions, 132 branching cases, 655 flashcards, over 1,000 sources, and a clinic of generated patients.
 
-**Part 1, the six diseases**: diabetes, high blood pressure, heart failure, asthma, COPD, depression and anxiety, each from diagnosis to long-term treatment, with the children's version of each.
+- **Reading a painful joint**: patterns, the hands-on exam, joint fluid, the hot joint, blood tests, antibodies, pictures.
+- **The five great groups**: rheumatoid arthritis, spondyloarthritis, lupus and clotting antibodies, vasculitis, gout and other crystals.
+- **Children, rarer disease, wear and drugs**: juvenile arthritis, limp, periodic fevers, rheumatic fever, connective tissue disease, sarcoid and mimics, osteoarthritis, fibromyalgia, bone loss, drug safety, pregnancy, surgery, emergencies.
 
-**Part 2, the years after the diagnosis**: reading trends and home numbers, targets, taking medicines and stopping them, several conditions at once, later life, children who grow up with a condition, school, the move to adult care, and the clinic as a system.
+**The clinic** (`/clinic`): endless patients with one of 29 diseases and no name on the chart. Ask, examine, test, name the disease, choose the first step. The end shows how each answer moved the odds and which question would have told you more.
 
-**Ten years with one patient** (`/years`): eight people, 20 minutes a visit. You choose what to check, start, stop and ask, and when to see them again. The end compares your ten years with slow, usual care and with a careful plan, on the same luck and on 100 other lives.
-
-All curves, tracings, growth charts and drawings are generated in the browser.
+Joint maps, hand films, crystals under polarized light, antibody slides, artery maps and all curves are generated in the browser.
 
 ## Running it
 
@@ -24,18 +24,18 @@ npm run dev      # http://localhost:5173
 npm run build    # type check, content check, then build
 ```
 
-`npm run check` runs the content check on its own: every fact, question and case carries a known source, no answer index is out of range, every tool is placed on a topic, every formula reproduces its hand-worked value, and in the simulator a careful plan beats slow care. The build fails if any of that is wrong.
+`npm run check` runs the content check on its own: every fact, question and case carries a known source, no answer index is out of range, every tool is placed on a topic, every formula reproduces its hand-worked value, and in the clinic a careful player names at least 85 in 100 patients. The build fails if any of that is wrong.
 
 ## How the content is organized
 
 ```
-src/content/domains/*.ts    facts, questions, flashcards, cases and sources, by subject
-src/content/notes/*.md      your own text for the three blood pressure link pages
-src/components/tools/*.tsx  the interactive tools, keyed by the ids topics refer to
-src/components/care/*.tsx   trend charts, year ring, timeline, crowd, growth charts
-src/lib/clinical/*.ts       the pure functions behind the tools, each with self-tests
-src/sim/*.ts                the ten-year simulator: engine, five adults, three children
-scripts/check-content.ts    the check run before every build
+src/content/domains/*.ts     facts, questions, flashcards, cases and sources, by subject
+src/components/tools/*.tsx   the interactive tools, keyed by the ids topics refer to
+src/components/joint/*.tsx   joint map, hand film, crystals, antibody slide, arteries
+src/components/care/*.tsx    trend charts, timeline, crowd, growth charts
+src/lib/clinical/*.ts        the pure functions behind the tools, each with self-tests
+src/clinic/*.ts              the clinic: what each disease tends to show, and the odds engine
+scripts/check-content.ts     the check run before every build
 ```
 
 Progress is kept in the browser only. The site works offline after the first visit.
